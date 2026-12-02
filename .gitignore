@@ -11,3 +11,4 @@ Rplots.pdf
 .Rproj.user
 .httr-oauth
 .quarto
+!man/figures/
