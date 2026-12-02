@@ -189,15 +189,16 @@ Blending needs a graphics device that supports compositing. The ragg devices and
 
 Set `monochrome = TRUE` to paint in greys. Each colour becomes the grey of the same lightness. `geom_sf_wash()` and all the fill geoms accept this argument. Give the argument to each layer that you want in grey.
 
+This example paints only a wash along each coast. The land stays bare paper.
+
 ```{r}
 #| label: monochrome
 #| dev.args: !expr list(background = "#F5F5F5")
 #| fig-alt: >
 #|   Map of the eight main Hawaiian islands in shades of grey on pale grey
-#|   paper. Each island has a mottled mid-grey fill and a thin dark outline.
-#|   A grey wash follows each coast and fades to bare paper.
+#|   paper. Each island is bare paper with a thin dark outline. A grey wash
+#|   follows each coast and fades to bare paper a short distance offshore.
 ggplot(hawaii) +
-  geom_sf_watercolor(monochrome = TRUE, seed = 1929) +
   geom_sf_wash(monochrome = TRUE, seed = 1929) +
   geom_sf(fill = NA, colour = "grey20", linewidth = 0.25) +
   theme_paper_void(paper = "#F5F5F5", ink = "grey20")
