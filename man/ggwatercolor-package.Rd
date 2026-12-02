@@ -8,6 +8,15 @@
 \description{
 A ggplot2 extension that emulates watercolor techniques, such as the soft coastal washes found on archival maps.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/kjhealy/ggwatercolor}
+  \item \url{https://kjhealy.github.io/ggwatercolor/}
+  \item Report bugs at \url{https://github.com/kjhealy/ggwatercolor/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Kieran Healy \email{kjhealy@gmail.com} (\href{https://orcid.org/0000-0001-9114-981X}{ORCID})
 

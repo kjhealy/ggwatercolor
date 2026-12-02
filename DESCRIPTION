@@ -31,5 +31,5 @@ Depends:
     R (>= 4.2.0)
 LazyData: true
 VignetteBuilder: knitr
-URL: https://github.com/kjhealy/ggwatercolor
+URL: https://github.com/kjhealy/ggwatercolor, https://kjhealy.github.io/ggwatercolor/
 BugReports: https://github.com/kjhealy/ggwatercolor/issues

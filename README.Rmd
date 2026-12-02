@@ -22,6 +22,7 @@ knitr::opts_chunk$set(
 # ggwatercolor
 
 <!-- badges: start -->
+[![R-CMD-check](https://github.com/kjhealy/ggwatercolor/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/kjhealy/ggwatercolor/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 ggwatercolor is a ggplot2 extension that draws maps and charts in the style of watercolor paint. The first model for the package was the archival map, where a soft tint follows each coastline and the open sea stays white.

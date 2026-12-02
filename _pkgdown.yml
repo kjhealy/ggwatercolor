@@ -1,6 +1,10 @@
-url: ~
+url: https://kjhealy.github.io/ggwatercolor/
 template:
   bootstrap: 5
+
+figures:
+  dev: ragg::agg_png
+  bg: "#F4F3ED"
 
 reference:
 - title: Layers
@@ -16,5 +20,5 @@ reference:
   - theme_paper
   - element_paper
 - title: Data
-  contents:
-  - hawaii
+  contents: hawaii
+
