@@ -244,13 +244,14 @@ the layers below it, use the ggblend package.</p>
 becomes the grey of the same lightness. <code><a href="../reference/geom_sf_wash.html">geom_sf_wash()</a></code> and
 all the fill geoms accept this argument. Give the argument to each layer
 that you want in grey.</p>
+<p>This example paints only a wash along each coast. The land stays bare
+paper.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hawaii</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/geom_sf_watercolor.html">geom_sf_watercolor</a></span><span class="op">(</span>monochrome <span class="op">=</span> <span class="cn">TRUE</span>, seed <span class="op">=</span> <span class="fl">1929</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_sf_wash.html">geom_sf_wash</a></span><span class="op">(</span>monochrome <span class="op">=</span> <span class="cn">TRUE</span>, seed <span class="op">=</span> <span class="fl">1929</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="cn">NA</span>, colour <span class="op">=</span> <span class="st">"grey20"</span>, linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_paper.html">theme_paper_void</a></span><span class="op">(</span>paper <span class="op">=</span> <span class="st">"#F5F5F5"</span>, ink <span class="op">=</span> <span class="st">"grey20"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="ggwatercolor_files/figure-html/monochrome-1.png" class="r-plt" alt="Map of the eight main Hawaiian islands in shades of grey on pale grey paper. Each island has a mottled mid-grey fill and a thin dark outline. A grey wash follows each coast and fades to bare paper." width="100%"></p>
+<p><img src="ggwatercolor_files/figure-html/monochrome-1.png" class="r-plt" alt="Map of the eight main Hawaiian islands in shades of grey on pale grey paper. Each island is bare paper with a thin dark outline. A grey wash follows each coast and fades to bare paper a short distance offshore." width="100%"></p>
 <p><code>monochrome</code> changes only the paint. The built-in papers
 have a slight tint, so the example sets a grey <code>paper</code> and a
 grey <code>ink</code>.</p>
