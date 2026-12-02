@@ -189,11 +189,10 @@ the limit, which is 25 million cells by default.
 }
 \section{Blending}{
 
-\code{blend = "multiply"} applies to painted areas within one layer. It needs a
-graphics device that supports compositing, such as those in ragg or the
-Cairo devices. On other devices the layer falls back to \code{"over"} with a
-warning. To blend a watercolor layer with the layers beneath it, use the
-ggblend package.
+\code{blend = "multiply"} applies to painted areas within one layer.
+ggwatercolor combines the paint itself, so the result is the same on
+every graphics device. To blend a watercolor layer with the layers beneath
+it, use the ggblend package.
 }
 
 \section{Aesthetics}{

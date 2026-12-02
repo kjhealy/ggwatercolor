@@ -181,8 +181,6 @@ ggplot(mpg, aes(hwy, fill = drv)) +
   theme_paper()
 ```
 
-Blending needs a graphics device that supports compositing. The ragg devices and the Cairo devices support compositing. On other devices, the layer uses `blend = "over"` and gives a warning.
-
 `blend` applies inside one layer. To blend a layer with the layers below it, use the ggblend package.
 
 ## Relief

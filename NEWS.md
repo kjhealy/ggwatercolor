@@ -6,7 +6,7 @@
 * New `draw_key_watercolor()` draws legend keys as painted swatches. It is the default key for the watercolor fill geoms.
 * ggwatercolor now lowers the resolution of very large panels, with a warning, to limit memory use. The `ggwatercolor.max_cells` option sets the limit.
 * New `geom_polygon_watercolor()`, `geom_col_watercolor()`, `geom_area_watercolor()`, and `geom_density_watercolor()` bring watercolor fills to ordinary plots.
-* The watercolor geoms gain a `blend` argument. `blend = "multiply"` darkens the paint where painted areas in a layer overlap.
+* The watercolor geoms gain a `blend` argument. `blend = "multiply"` darkens the paint where painted areas in a layer overlap, on any graphics device.
 * `theme_paper()` and `theme_paper_void()` accept `paper = "warm"` for a yellower paper than the default `"neutral"`.
 * New `element_paper()` draws a theme background with the fine tooth of watercolor paper.
 * New `theme_paper()` and `theme_paper_void()` give plots an off-white paper background and dark brown ink, with an optional paper texture.

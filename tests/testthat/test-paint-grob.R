@@ -166,42 +166,119 @@ test_that("unit_seed() gives each unit a valid, distinct seed", {
   expect_lt(unit_seed(.Machine$integer.max, 2), .Machine$integer.max)
 })
 
-test_that("blend_grobs() nests grobs in multiply groups", {
-  withr::local_pdf(NULL)
-  grobs <- list(grid::rectGrob(), grid::circleGrob(), grid::nullGrob())
+test_layer <- function(alpha, colour, rows, cols) {
+  list(
+    alpha = matrix(alpha, nrow = diff(rows) + 1, ncol = diff(cols) + 1),
+    colour = colour,
+    window = list(rows = rows, cols = cols)
+  )
+}
 
-  over <- blend_grobs(grobs, "over")
-  multiplied <- blend_grobs(grobs, "multiply")
+# What an image looks like on white paper, as an array of channels.
+on_white <- function(raster) {
+  rgba <- grDevices::col2rgb(as.matrix(raster), alpha = TRUE) / 255
+  shown <- rgba[1:3, ] *
+    rep(rgba[4, ], each = 3) +
+    (1 - rep(rgba[4, ], each = 3))
+  array(t(shown), dim = c(dim(raster), 3))
+}
 
-  expect_length(over, 3)
-  expect_length(multiplied, 1)
-  expect_s3_class(multiplied[[1]], "GridGroup")
-  expect_length(blend_grobs(grobs[1], "multiply"), 1)
-  expect_s3_class(blend_grobs(grobs[1], "multiply")[[1]], "rect")
+test_that("multiply_layers() multiplies overlapping paint", {
+  red <- "#CC3333"
+  blue <- "#3355CC"
+  blended <- multiply_layers(list(
+    test_layer(0.5, red, rows = c(2, 5), cols = c(2, 5)),
+    test_layer(0.4, blue, rows = c(4, 8), cols = c(4, 9))
+  ))
+  shown <- on_white(blended$raster)
+
+  expect_equal(blended$rows, c(2, 8))
+  expect_equal(blended$cols, c(2, 9))
+  expect_equal(dim(blended$raster), c(7, 8))
+
+  red_filter <- 1 - 0.5 * (1 - grDevices::col2rgb(red)[, 1] / 255)
+  blue_filter <- 1 - 0.4 * (1 - grDevices::col2rgb(blue)[, 1] / 255)
+  expect_equal(shown[1, 1, ], unname(red_filter), tolerance = 0.01)
+  expect_equal(shown[7, 8, ], unname(blue_filter), tolerance = 0.01)
+  expect_equal(
+    shown[3, 3, ],
+    unname(red_filter * blue_filter),
+    tolerance = 0.01
+  )
+
+  # No paint where neither layer reaches.
+  expect_equal(as.matrix(blended$raster)[1, 8], "#00000000")
 })
 
-test_that("blend_grobs() falls back with a warning on other devices", {
-  local_mocked_bindings(device_supports_blend = function(blend) FALSE)
-  rlang::reset_warning_verbosity("ggwatercolor_blend_unsupported")
-  grobs <- list(grid::rectGrob(), grid::circleGrob())
+test_that("multiply_layers() does not depend on the order of the layers", {
+  first <- test_layer(0.5, "#CC3333", rows = c(1, 4), cols = c(1, 4))
+  second <- test_layer(0.4, "#3355CC", rows = c(3, 6), cols = c(3, 6))
 
-  expect_snapshot(blended <- blend_grobs(grobs, "multiply"))
-  expect_length(blended, 2)
+  expect_equal(
+    multiply_layers(list(first, second)),
+    multiply_layers(list(second, first))
+  )
 })
 
-test_that("a paint grob blends its units with blend = \"multiply\"", {
+test_that("multiply_layers() handles many layers", {
+  layers <- lapply(1:500, \(i) {
+    test_layer(0.05, "#4E9DB5", rows = c(i, i + 9), cols = c(1, 10))
+  })
+
+  blended <- multiply_layers(layers)
+
+  expect_equal(dim(blended$raster), c(509, 10))
+})
+
+test_that("a paint grob with many units blends without error", {
   local_panel()
+  shapes <- do.call(
+    sf::st_sfc,
+    lapply(seq(0.05, 0.85, length.out = 300), \(x) square(x, x + 0.1, 0.4, 0.6))
+  )
   grob <- paint_grob(
-    sf::st_sfc(square(0.1, 0.5, 0.3, 0.7), square(0.3, 0.7, 0.3, 0.7)),
-    fill = c("#B9794F", "#4E9DB5"),
-    alpha = c(0.5, 0.5),
+    shapes,
+    fill = rep("#4E9DB5", 300),
+    alpha = rep(0.05, 300),
     settings = test_settings(blend = "multiply")
   )
 
   content <- grid::makeContent(grob)
 
   expect_length(content$children, 1)
-  expect_s3_class(content$children[[1]], "GridGroup")
+  expect_s3_class(content$children[[1]], "rastergrob")
+})
+
+test_that("a paint grob blends its units with blend = \"multiply\"", {
+  local_panel()
+  shapes <- sf::st_sfc(
+    square(0.1, 0.5, 0.3, 0.7),
+    square(0.3, 0.7, 0.3, 0.7)
+  )
+  fill <- c("#B9794F", "#4E9DB5")
+  settings <- test_settings(pooling = 0, rim = 0, wobble = 0, granulation = 0)
+
+  over <- grid::makeContent(paint_grob(shapes, fill, c(0.5, 0.5), settings))
+  settings$blend <- "multiply"
+  multiplied <- grid::makeContent(paint_grob(
+    shapes,
+    fill,
+    c(0.5, 0.5),
+    settings
+  ))
+
+  expect_length(over$children, 2)
+  expect_length(multiplied$children, 1)
+  expect_s3_class(multiplied$children[[1]], "rastergrob")
+
+  # The overlap is darker than either paint alone.
+  shown <- on_white(multiplied$children[[1]]$raster)
+  middle <- dim(shown)[[1]] %/% 2
+  brightness <- rowMeans(shown[middle, , ], dims = 1)
+  expect_lt(
+    min(brightness),
+    1 - 0.5 * (1 - mean(grDevices::col2rgb(fill[[1]]) / 255)) - 0.05
+  )
 })
 
 test_that("a monochrome paint grob paints in grey", {

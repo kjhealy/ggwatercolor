@@ -33,13 +33,13 @@ makeContent.paint_grob <- function(x) {
   shapes <- x$geometry * diag(panel_mm)
 
   units <- paint_units(x$fill, x$alpha, settings$by)
-  rasters <- lapply(seq_along(units), \(i) {
+  layers <- lapply(seq_along(units), \(i) {
     members <- units[[i]]
     window <- window_frame(frame, sf::st_bbox(shapes[members]), pad = pad)
     if (is.null(window)) {
       return(NULL)
     }
-    rasterise_shapes(shapes[members], window) |>
+    alpha <- rasterise_shapes(shapes[members], window) |>
       paint_alpha(
         alpha = x$alpha[[members[[1]]]],
         pooling = settings$pooling,
@@ -51,52 +51,91 @@ makeContent.paint_grob <- function(x) {
         granulation = settings$granulation,
         grain_size = settings$grain_size / frame$cell,
         seed = unit_seed(settings$seed, i)
-      ) |>
-      wash_raster(layer_colour(x$fill[[members[[1]]]], settings$monochrome)) |>
-      frame_raster_grob(window)
-  })
-
-  rasters <- rasters[!vapply(rasters, is.null, logical(1))]
-  grid::setChildren(x, blend_grobs(rasters, settings$blend))
-}
-
-#' Combine grobs with a blend mode
-#'
-#' With `"multiply"`, the grobs are composited onto one another inside an
-#' isolated group, which is then drawn onto the page as usual. Devices that
-#' cannot do this get the grobs drawn over one another, with a warning.
-#'
-#' @param grobs A list of grobs, in drawing order.
-#' @param blend `"over"` or `"multiply"`.
-#'
-#' @returns A gList.
-#' @noRd
-blend_grobs <- function(grobs, blend) {
-  if (blend == "over" || length(grobs) < 2) {
-    return(do.call(grid::gList, grobs))
-  }
-  if (!device_supports_blend(blend)) {
-    cli::cli_warn(
-      c(
-        "The graphics device does not support {.code blend = \"{blend}\"}.",
-        i = "Falling back to {.code blend = \"over\"}.",
-        i = "Use a device from ragg or a Cairo device for blending."
-      ),
-      .frequency = "regularly",
-      .frequency_id = "ggwatercolor_blend_unsupported"
+      )
+    list(
+      alpha = alpha,
+      colour = layer_colour(x$fill[[members[[1]]]], settings$monochrome),
+      window = window
     )
-    return(do.call(grid::gList, grobs))
+  })
+  layers <- layers[!vapply(layers, is.null, logical(1))]
+
+  if (settings$blend == "multiply" && length(layers) > 1) {
+    blended <- multiply_layers(layers)
+    window <- sub_frame(frame, blended$rows, blended$cols)
+    return(grid::setChildren(
+      x,
+      grid::gList(frame_raster_grob(blended$raster, window))
+    ))
   }
 
-  blended <- Reduce(
-    \(below, above) grid::groupGrob(above, op = blend, dst = below),
-    grobs
-  )
-  grid::gList(blended)
+  rasters <- lapply(layers, \(layer) {
+    frame_raster_grob(wash_raster(layer$alpha, layer$colour), layer$window)
+  })
+  grid::setChildren(x, do.call(grid::gList, rasters))
 }
 
-device_supports_blend <- function(blend) {
-  blend %in% grDevices::dev.capabilities()$compositing
+#' Combine layers of paint by multiplication
+#'
+#' Each layer of paint is a filter that lets through a share of the light in
+#' each colour channel. Where layers overlap, the shares multiply, as with
+#' layers of transparent pigment. The result is one image.
+#'
+#' The image reproduces the multiplied paint exactly on white paper. On
+#' other paper it is slightly too dark where the paint is thin and strongly
+#' coloured, by less than the paper differs from white.
+#'
+#' @param layers A list of layers. Each is a list with an opacity matrix
+#'   (`alpha`), a colour (`colour`), and a window from `window_frame()`
+#'   (`window`).
+#'
+#' @returns A list with the combined image as a `raster` object (`raster`),
+#'   and the rows and columns of the frame that it covers (`rows`, `cols`),
+#'   each as `c(first, last)`.
+#' @noRd
+multiply_layers <- function(layers) {
+  rows <- range(unlist(lapply(layers, \(layer) layer$window$rows)))
+  cols <- range(unlist(lapply(layers, \(layer) layer$window$cols)))
+  dims <- c(diff(rows) + 1, diff(cols) + 1)
+
+  # Share of light that passes through the paint, for each channel.
+  through <- array(1, dim = c(dims, 3))
+  for (layer in layers) {
+    at_rows <- seq(layer$window$rows[[1]], layer$window$rows[[2]]) -
+      rows[[1]] +
+      1
+    at_cols <- seq(layer$window$cols[[1]], layer$window$cols[[2]]) -
+      cols[[1]] +
+      1
+    channels <- grDevices::col2rgb(layer$colour)[, 1] / 255
+    for (channel in 1:3) {
+      through[at_rows, at_cols, channel] <- through[at_rows, at_cols, channel] *
+        (1 - layer$alpha * (1 - channels[[channel]]))
+    }
+  }
+
+  # One opacity for all channels: the paint is as opaque as its darkest
+  # channel needs. The colour is what gives the right result on white.
+  clear <- pmin(through[,, 1], through[,, 2], through[,, 3])
+  opacity <- 1 - clear
+  painted <- opacity > 0
+  colour <- array(0, dim = c(dims, 3))
+  for (channel in 1:3) {
+    values <- through[,, channel]
+    colour[,, channel][painted] <- (values[painted] - clear[painted]) /
+      opacity[painted]
+  }
+
+  raster <- grDevices::rgb(
+    clamp(colour[,, 1]),
+    clamp(colour[,, 2]),
+    clamp(colour[,, 3]),
+    clamp(opacity)
+  ) |>
+    matrix(nrow = dims[[1]]) |>
+    grDevices::as.raster()
+
+  list(raster = raster, rows = rows, cols = cols)
 }
 
 #' Group shapes into units that are painted in one go
@@ -124,7 +163,8 @@ paint_units <- function(fill, alpha, by) {
 #'   frame, with elements `xmin`, `ymin`, `xmax`, and `ymax`.
 #' @param pad Margin added around `bbox`, in millimetres.
 #'
-#' @returns A frame, or `NULL` if the padded area lies outside `frame`.
+#' @returns A frame that also records the rows and columns of `frame` that it
+#'   covers, or `NULL` if the padded area lies outside `frame`.
 #' @noRd
 window_frame <- function(frame, bbox, pad) {
   cell <- frame$cell
@@ -139,14 +179,27 @@ window_frame <- function(frame, bbox, pad) {
   if (cols[[1]] > cols[[2]] || rows[[1]] > rows[[2]]) {
     return(NULL)
   }
+  sub_frame(frame, rows, cols)
+}
 
+#' The part of a frame that covers a range of its rows and columns
+#'
+#' @param frame A frame from `wash_frame()`.
+#' @param rows,cols The first and last row and column to keep.
+#'
+#' @returns A frame, which also records `rows` and `cols`.
+#' @noRd
+sub_frame <- function(frame, rows, cols) {
+  cell <- frame$cell
   list(
     cell = cell,
     dims = c(rows[[2]] - rows[[1]] + 1, cols[[2]] - cols[[1]] + 1),
     xmin = frame$xmin + (cols[[1]] - 1) * cell,
     xmax = frame$xmin + cols[[2]] * cell,
     ymin = frame$ymax - rows[[2]] * cell,
-    ymax = frame$ymax - (rows[[1]] - 1) * cell
+    ymax = frame$ymax - (rows[[1]] - 1) * cell,
+    rows = rows,
+    cols = cols
   )
 }
 
