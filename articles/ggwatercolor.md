@@ -171,6 +171,65 @@ edge.](ggwatercolor_files/figure-html/area-1.png)
 uses the values in the data as the heights of the columns. Use
 `stat = "count"` to count the rows in each group.
 
+## Points and smooths
+
+[`geom_point_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_point_watercolor.md)
+draws each point as a small disc of paint.
+[`geom_smooth_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_smooth_watercolor.md)
+paints the confidence band of a smooth as a pale wash, and the fitted
+line as a brush stroke. These two geoms use the `colour` aesthetic for
+the colour of the paint, as
+[`geom_point()`](https://ggplot2.tidyverse.org/reference/geom_point.html)
+and
+[`geom_smooth()`](https://ggplot2.tidyverse.org/reference/geom_smooth.html)
+do.
+
+``` r
+
+ggplot(mpg, aes(displ, hwy, colour = drv)) +
+  geom_point_watercolor(alpha = 0.3, size = 2.5, seed = 1) +
+  geom_smooth_watercolor(method = "lm", formula = y ~ x, seed = 2) +
+  scale_colour_manual(values = c("#B9794F", "#4E9DB5", "#D9B25A")) +
+  labs(x = "Displacement (litres)", y = "Highway miles per gallon", colour = "Drive") +
+  theme_paper()
+```
+
+![Scatterplot of engine displacement against highway fuel economy. The
+points are small discs of brown, blue, and yellow paint for three drive
+types. A painted line with a pale band shows a straight-line fit for
+each drive type.](ggwatercolor_files/figure-html/points-1.png)
+
+The layer paints each point separately, which takes about a hundredth of
+a second for each point. For thousands of points, use `by = "fill"` to
+paint all points of one colour together.
+
+## Lines
+
+[`geom_line_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_line_watercolor.md)
+and
+[`geom_path_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_line_watercolor.md)
+paint each line as one stroke of a brush. The stroke gets wider and
+narrower along the line, and narrows at each end. `linewidth` sets the
+typical width in millimetres.
+
+``` r
+
+ggplot(economics, aes(date, unemploy / 1000)) +
+  geom_line_watercolor(linewidth = 1.6, seed = 1) +
+  labs(x = NULL, y = "Unemployed (millions)") +
+  theme_paper()
+```
+
+![Line chart of the number of unemployed people in the United States
+from 1967 to 2015. The line is a blue brush stroke that gets wider and
+narrower along its length.](ggwatercolor_files/figure-html/lines-1.png)
+
+Two more settings change the paint along the line. `pigment_variation`
+makes the paint thicker and thinner, as when a brush runs low on paint.
+`dry_brush` breaks the thin passages into fine streaks. Both settings
+are 0 by default. Use them with care on a chart. The changes are random,
+so a pale passage does not reflect the data.
+
 ## Blending
 
 When painted areas in one layer overlap, later paint covers earlier
@@ -190,10 +249,6 @@ ggplot(mpg, aes(hwy, fill = drv)) +
 ![Three overlapping density curves of highway fuel economy, painted in
 brown, blue, and yellow watercolor. The paint is darker where the curves
 overlap.](ggwatercolor_files/figure-html/blend-1.png)
-
-Blending needs a graphics device that supports compositing. The ragg
-devices and the Cairo devices support compositing. On other devices, the
-layer uses `blend = "over"` and gives a warning.
 
 `blend` applies inside one layer. To blend a layer with the layers below
 it, use the ggblend package.

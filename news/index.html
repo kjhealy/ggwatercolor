@@ -35,14 +35,16 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ggwatercolor-development-version">ggwatercolor (development version)<a class="anchor" aria-label="anchor" href="#ggwatercolor-development-version"></a></h2>
-<ul><li>New <code><a href="../reference/geom_hachure.html">geom_hachure()</a></code> shows land relief with hachures, fine ink lines that run down each slope. New <code><a href="../reference/hawaii_elevation.html">hawaii_elevation()</a></code> reads example elevation data for it.</li>
+<ul><li>New <code><a href="../reference/geom_line_watercolor.html">geom_line_watercolor()</a></code> and <code><a href="../reference/geom_line_watercolor.html">geom_path_watercolor()</a></code> paint each line as a brush stroke whose width changes along the line.</li>
+<li>New <code><a href="../reference/geom_point_watercolor.html">geom_point_watercolor()</a></code> draws points as small discs of paint. New <code><a href="../reference/geom_smooth_watercolor.html">geom_smooth_watercolor()</a></code> paints the confidence band of a smooth as a wash and the fitted line as a brush stroke.</li>
+<li>New <code><a href="../reference/geom_hachure.html">geom_hachure()</a></code> shows land relief with hachures, fine ink lines that run down each slope. New <code><a href="../reference/hawaii_elevation.html">hawaii_elevation()</a></code> reads example elevation data for it.</li>
 <li>
 <code><a href="../reference/geom_sf_wash.html">geom_sf_wash()</a></code> and the watercolor fill geoms gain a <code>monochrome</code> argument. <code>monochrome = TRUE</code> paints in greys of the same lightness as the colours.</li>
 <li>New <code>hawaii</code> dataset holds outlines of the eight main Hawaiian islands.</li>
 <li>New <code><a href="../reference/draw_key_watercolor.html">draw_key_watercolor()</a></code> draws legend keys as painted swatches. It is the default key for the watercolor fill geoms.</li>
 <li>ggwatercolor now lowers the resolution of very large panels, with a warning, to limit memory use. The <code>ggwatercolor.max_cells</code> option sets the limit.</li>
 <li>New <code><a href="../reference/geom_polygon_watercolor.html">geom_polygon_watercolor()</a></code>, <code><a href="../reference/geom_col_watercolor.html">geom_col_watercolor()</a></code>, <code><a href="../reference/geom_area_watercolor.html">geom_area_watercolor()</a></code>, and <code><a href="../reference/geom_area_watercolor.html">geom_density_watercolor()</a></code> bring watercolor fills to ordinary plots.</li>
-<li>The watercolor geoms gain a <code>blend</code> argument. <code>blend = "multiply"</code> darkens the paint where painted areas in a layer overlap.</li>
+<li>The watercolor geoms gain a <code>blend</code> argument. <code>blend = "multiply"</code> darkens the paint where painted areas in a layer overlap, on any graphics device.</li>
 <li>
 <code><a href="../reference/theme_paper.html">theme_paper()</a></code> and <code><a href="../reference/theme_paper.html">theme_paper_void()</a></code> accept <code>paper = "warm"</code> for a yellower paper than the default <code>"neutral"</code>.</li>
 <li>New <code><a href="../reference/element_paper.html">element_paper()</a></code> draws a theme background with the fine tooth of watercolor paper.</li>

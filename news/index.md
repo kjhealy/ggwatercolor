@@ -3,6 +3,17 @@
 ## ggwatercolor (development version)
 
 - New
+  [`geom_line_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_line_watercolor.md)
+  and
+  [`geom_path_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_line_watercolor.md)
+  paint each line as a brush stroke whose width changes along the line.
+- New
+  [`geom_point_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_point_watercolor.md)
+  draws points as small discs of paint. New
+  [`geom_smooth_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_smooth_watercolor.md)
+  paints the confidence band of a smooth as a wash and the fitted line
+  as a brush stroke.
+- New
   [`geom_hachure()`](https://kjhealy.github.io/ggwatercolor/reference/geom_hachure.md)
   shows land relief with hachures, fine ink lines that run down each
   slope. New
@@ -29,7 +40,8 @@
   [`geom_density_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_area_watercolor.md)
   bring watercolor fills to ordinary plots.
 - The watercolor geoms gain a `blend` argument. `blend = "multiply"`
-  darkens the paint where painted areas in a layer overlap.
+  darkens the paint where painted areas in a layer overlap, on any
+  graphics device.
 - [`theme_paper()`](https://kjhealy.github.io/ggwatercolor/reference/theme_paper.md)
   and
   [`theme_paper_void()`](https://kjhealy.github.io/ggwatercolor/reference/theme_paper.md)

@@ -15,6 +15,13 @@
 - [`geom_area_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_area_watercolor.md)
   [`geom_density_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_area_watercolor.md)
   : Watercolor areas and densities
+- [`geom_point_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_point_watercolor.md)
+  : Watercolor points
+- [`geom_line_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_line_watercolor.md)
+  [`geom_path_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_line_watercolor.md)
+  : Watercolor lines
+- [`geom_smooth_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_smooth_watercolor.md)
+  : Watercolor smooths
 - [`draw_key_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/draw_key_watercolor.md)
   : Legend key for watercolor fills
 

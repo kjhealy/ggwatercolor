@@ -145,6 +145,11 @@ and
 [`geom_density()`](https://ggplot2.tidyverse.org/reference/geom_density.html).
 [`geom_polygon_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_polygon_watercolor.md)
 paints any polygon.
+[`geom_point_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_point_watercolor.md),
+[`geom_line_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_line_watercolor.md),
+and
+[`geom_smooth_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_smooth_watercolor.md)
+paint points, lines, and smoothed lines.
 
 ``` r
 
@@ -184,6 +189,3 @@ ggwatercolor computes each wash and each fill as a raster image when the
 device draws the plot. For this reason, the settings that control size
 are lengths on the page in millimetres. A wash has the same width in a
 small panel and in a large panel, and in any map projection.
-
-Blending with `blend = "multiply"` needs a graphics device that supports
-compositing. The ragg devices and the Cairo devices support compositing.
