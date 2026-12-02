@@ -13,12 +13,14 @@ style of watercolor paint. The first model for the package was the
 archival map, where a soft tint follows each coastline and the open sea
 stays white.
 
-The package has three parts:
+The package has four parts:
 
 - `geom_sf_wash()` paints a wash that fades away from the edge of each
   shape.
 - `geom_sf_watercolor()` and the chart geoms fill shapes with uneven
   paint.
+- `geom_hachure()` draws land relief as fine ink lines that run down
+  each slope.
 - `theme_paper()` and `theme_paper_void()` put the plot on off-white
   paper.
 
@@ -83,6 +85,37 @@ nc_map("feature") / nc_map("fill") + plot_annotation(theme = theme_paper_void())
 ```
 
 <img src="man/figures/README-by-1.png" alt="Two maps of North Carolina counties, coloured in four regions from west to east. The top map shows separate paint for each county, with a darker rim around each county. In the bottom map each region is one continuous area of paint. Both maps have a blue wash along the outside of the state." width="100%" />
+
+## Relief
+
+`geom_hachure()` shows the shape of the land with hachures, in the
+manner of engraved maps. The layer needs a raster of elevation.
+`hawaii_elevation()` reads an example raster.
+
+``` r
+ggplot(hawaii) +
+  geom_hachure(hawaii_elevation(), seed = 1929) +
+  geom_sf_wash(seed = 1929) +
+  geom_sf(fill = NA, colour = "#7A4A2A", linewidth = 0.25) +
+  coord_sf(xlim = c(-158.4, -155.9), ylim = c(20.45, 21.8)) +
+  theme_paper_void()
+```
+
+<img src="man/figures/README-hachure-1.png" alt="Map of the islands from Oahu to Maui. Fine brown lines run down the slopes of each island from the high ground to the coast. The lines are dense and dark on steep mountains and absent on level plains. A blue wash follows each coast." width="100%" />
+
+Each map layer accepts `monochrome = TRUE`, which gives the same picture
+in grey.
+
+``` r
+ggplot(hawaii) +
+  geom_hachure(hawaii_elevation(), monochrome = TRUE, seed = 1929) +
+  geom_sf_wash(monochrome = TRUE, seed = 1929) +
+  geom_sf(fill = NA, colour = "grey20", linewidth = 0.25) +
+  coord_sf(xlim = c(-158.4, -155.9), ylim = c(20.45, 21.8)) +
+  theme_paper_void(paper = "#F5F5F5", ink = "grey20")
+```
+
+<img src="man/figures/README-hachure-mono-1.png" alt="Map of the islands from Oahu to Maui in shades of grey on pale grey paper. Fine dark grey lines run down the slopes of each island. A grey wash follows each coast." width="100%" />
 
 ## Charts
 

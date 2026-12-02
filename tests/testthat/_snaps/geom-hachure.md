@@ -1,0 +1,34 @@
+# geom_hachure() validates its arguments
+
+    Code
+      geom_hachure(matrix(1:4, nrow = 2))
+    Condition
+      Error in `geom_hachure()`:
+      ! `elevation` must be a <SpatRaster>, not an integer matrix.
+      i Use `terra::rast()` to read or convert elevation data.
+    Code
+      geom_hachure(no_crs)
+    Condition
+      Error in `st_crs.character()`:
+      ! invalid crs: 
+    Code
+      geom_hachure(small_cone(), colour = c("red", "blue"))
+    Condition
+      Error in `geom_hachure()`:
+      ! `colour` must be a single colour, not a character vector.
+    Code
+      geom_hachure(small_cone(), linewidth = 1)
+    Condition
+      Error in `geom_hachure()`:
+      ! `linewidth` must be a vector of two numbers, not a number.
+    Code
+      geom_hachure(small_cone(), separation = 0)
+    Condition
+      Error in `geom_hachure()`:
+      ! `separation` must be greater than 0, not 0.
+    Code
+      geom_hachure(small_cone(), monochrome = "yes")
+    Condition
+      Error in `geom_hachure()`:
+      ! `monochrome` must be `TRUE` or `FALSE`, not a string.
+

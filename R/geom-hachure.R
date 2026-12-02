@@ -1,0 +1,179 @@
+#' Hachures for land relief
+#'
+#' `geom_hachure()` shows the shape of the land with hachures: fine ink lines
+#' that run down each slope, as on engraved maps. The lines are heavier where
+#' the ground is steeper, and level ground stays bare. The lines start on the
+#' highest ground and stay an even distance apart.
+#'
+#' @details
+#' ggwatercolor traces the lines when the device draws the plot. For this
+#' reason, `separation`, `smoothing`, and `min_length` are lengths on the
+#' page in millimetres. The lines keep the same spacing at any map scale.
+#'
+#' `elevation` must hold heights in metres. Cells with missing values get no
+#' lines, so set the sea to `NA` to keep lines on the land. ggwatercolor does
+#' not download elevation data. The elevatr and geodata packages can get
+#' elevation data for most places.
+#'
+#' The layer extends the plot to the extent of `elevation`. To show a
+#' smaller area, set limits with [ggplot2::coord_sf()].
+#'
+#' The work grows with the size of the panel and shrinks as `separation`
+#' grows. A full-page map can take a few seconds to draw.
+#'
+#' @param elevation A single-layer `SpatRaster` of heights in metres, from
+#'   the terra package.
+#' @param colour Colour of the lines.
+#' @param alpha Opacity of the lines.
+#' @param linewidth The widths of the lightest and heaviest lines, as a
+#'   vector of two numbers.
+#' @param separation Distance between neighbouring lines, in millimetres.
+#' @param min_slope The gentlest slope that gets lines, in degrees.
+#' @param steep_slope The slope at which lines reach their full weight, in
+#'   degrees.
+#' @param smoothing How much to smooth the terrain before tracing, as a
+#'   distance in millimetres. Use 0 for no smoothing.
+#' @param min_length The shortest line to keep, in millimetres.
+#' @param monochrome If `TRUE`, draw in the grey of the same lightness as
+#'   `colour`.
+#' @param seed A single integer that fixes where the lines start. If `NULL`,
+#'   the layer chooses a seed at random when you create the layer.
+#'
+#' @returns A list holding a ggplot2 layer and a default [ggplot2::coord_sf()],
+#'   to be added to a plot.
+#' @seealso [hawaii_elevation()] for example data.
+#' @export
+#' @examplesIf rlang::is_installed("sf")
+#' library(ggplot2)
+#'
+#' maui <- hawaii[hawaii$island == "Maui", ]
+#' elevation <- terra::crop(hawaii_elevation(), terra::vect(maui))
+#'
+#' ggplot() +
+#'   geom_hachure(elevation, seed = 1) +
+#'   geom_sf_wash(data = maui, seed = 1) +
+#'   geom_sf(data = maui, fill = NA) +
+#'   theme_paper_void()
+geom_hachure <- function(
+  elevation,
+  colour = "#7A4A2A",
+  alpha = 0.85,
+  linewidth = c(0.12, 0.6),
+  separation = 0.5,
+  min_slope = 3,
+  steep_slope = 35,
+  smoothing = 0.4,
+  min_length = 1,
+  monochrome = FALSE,
+  seed = NULL
+) {
+  if (!inherits(elevation, "SpatRaster")) {
+    cli::cli_abort(c(
+      "{.arg elevation} must be a {.cls SpatRaster}, not
+      {.obj_type_friendly {elevation}}.",
+      i = "Use {.fn terra::rast} to read or convert elevation data."
+    ))
+  }
+  if (is.na(sf::st_crs(terra::crs(elevation)))) {
+    cli::cli_abort(
+      "{.arg elevation} must have a coordinate reference system."
+    )
+  }
+  if (!rlang::is_string(colour)) {
+    cli::cli_abort(
+      "{.arg colour} must be a single colour, not {.obj_type_friendly {colour}}."
+    )
+  }
+  check_number(alpha, min = 0, max = 1)
+  if (!rlang::is_bare_numeric(linewidth, n = 2) || anyNA(linewidth)) {
+    cli::cli_abort(
+      "{.arg linewidth} must be a vector of two numbers, not
+      {.obj_type_friendly {linewidth}}."
+    )
+  }
+  check_number(separation, min = 0, exclusive = TRUE)
+  check_number(min_slope, min = 0, max = 90)
+  check_number(steep_slope, min = 0, max = 90, exclusive = TRUE)
+  check_number(smoothing, min = 0)
+  check_number(min_length, min = 0)
+  check_bool(monochrome)
+  if (is.null(seed)) {
+    seed <- sample.int(.Machine$integer.max, 1)
+  }
+  check_number(seed)
+
+  relief <- list(
+    elevation = terra::wrap(elevation[[1]]),
+    colour = colour,
+    alpha = alpha,
+    linewidth = sort(linewidth),
+    separation = separation,
+    min_slope = min_slope,
+    steep_slope = steep_slope,
+    smoothing = smoothing,
+    min_length = min_length,
+    monochrome = monochrome,
+    seed = seed
+  )
+
+  c(
+    ggplot2::layer_sf(
+      geom = GeomHachure,
+      data = raster_outline(elevation),
+      mapping = aes(),
+      stat = "sf",
+      position = "identity",
+      show.legend = FALSE,
+      inherit.aes = FALSE,
+      params = list(relief = relief)
+    ),
+    ggplot2::coord_sf(default = TRUE)
+  )
+}
+
+#' @rdname geom_hachure
+#' @format NULL
+#' @usage NULL
+#' @export
+GeomHachure <- ggplot2::ggproto(
+  "GeomHachure",
+  ggplot2::Geom,
+  required_aes = "geometry",
+  draw_key = ggplot2::draw_key_blank,
+
+  draw_panel = function(data, panel_params, coord, relief = NULL) {
+    if (!inherits(coord, "CoordSf")) {
+      cli::cli_abort(
+        "{.fn geom_hachure} can only be used with {.fn coord_sf}."
+      )
+    }
+    if (is.null(relief)) {
+      return(ggplot2::zeroGrob())
+    }
+
+    settings <- relief
+    settings$elevation <- NULL
+    hachure_grob(
+      elevation = relief$elevation,
+      crs = panel_params$crs,
+      x_range = panel_params$x_range,
+      y_range = panel_params$y_range,
+      settings = settings
+    )
+  }
+)
+
+# The extent of a raster as a one-row sf, so that the plot covers it.
+raster_outline <- function(elevation) {
+  bounds <- as.vector(terra::ext(elevation))
+  outline <- sf::st_bbox(
+    c(
+      xmin = bounds[["xmin"]],
+      ymin = bounds[["ymin"]],
+      xmax = bounds[["xmax"]],
+      ymax = bounds[["ymax"]]
+    ),
+    crs = sf::st_crs(terra::crs(elevation))
+  )
+  sf::st_sf(geometry = sf::st_as_sfc(outline))
+}

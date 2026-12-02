@@ -27,10 +27,11 @@ knitr::opts_chunk$set(
 
 ggwatercolor is a ggplot2 extension that draws maps and charts in the style of watercolor paint. The first model for the package was the archival map, where a soft tint follows each coastline and the open sea stays white.
 
-The package has three parts:
+The package has four parts:
 
 - `geom_sf_wash()` paints a wash that fades away from the edge of each shape.
 - `geom_sf_watercolor()` and the chart geoms fill shapes with uneven paint.
+- `geom_hachure()` draws land relief as fine ink lines that run down each slope.
 - `theme_paper()` and `theme_paper_void()` put the plot on off-white paper.
 
 ## Installation
@@ -95,6 +96,44 @@ nc_map <- function(by) {
 }
 
 nc_map("feature") / nc_map("fill") + plot_annotation(theme = theme_paper_void())
+```
+
+## Relief
+
+`geom_hachure()` shows the shape of the land with hachures, in the manner of engraved maps. The layer needs a raster of elevation. `hawaii_elevation()` reads an example raster.
+
+```{r}
+#| label: hachure
+#| fig-height: 4.2
+#| fig-alt: >
+#|   Map of the islands from Oahu to Maui. Fine brown lines run down the
+#|   slopes of each island from the high ground to the coast. The lines are
+#|   dense and dark on steep mountains and absent on level plains. A blue
+#|   wash follows each coast.
+ggplot(hawaii) +
+  geom_hachure(hawaii_elevation(), seed = 1929) +
+  geom_sf_wash(seed = 1929) +
+  geom_sf(fill = NA, colour = "#7A4A2A", linewidth = 0.25) +
+  coord_sf(xlim = c(-158.4, -155.9), ylim = c(20.45, 21.8)) +
+  theme_paper_void()
+```
+
+Each map layer accepts `monochrome = TRUE`, which gives the same picture in grey.
+
+```{r}
+#| label: hachure-mono
+#| fig-height: 4.2
+#| dev.args: !expr list(background = "#F5F5F5")
+#| fig-alt: >
+#|   Map of the islands from Oahu to Maui in shades of grey on pale grey
+#|   paper. Fine dark grey lines run down the slopes of each island. A grey
+#|   wash follows each coast.
+ggplot(hawaii) +
+  geom_hachure(hawaii_elevation(), monochrome = TRUE, seed = 1929) +
+  geom_sf_wash(monochrome = TRUE, seed = 1929) +
+  geom_sf(fill = NA, colour = "grey20", linewidth = 0.25) +
+  coord_sf(xlim = c(-158.4, -155.9), ylim = c(20.45, 21.8)) +
+  theme_paper_void(paper = "#F5F5F5", ink = "grey20")
 ```
 
 ## Charts

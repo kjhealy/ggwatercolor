@@ -21,3 +21,26 @@
 #'   geom_sf(fill = NA) +
 #'   theme_paper_void()
 "hawaii"
+
+#' Elevation of the main Hawaiian islands
+#'
+#' `hawaii_elevation()` reads a raster of land elevation for the islands in
+#' [hawaii], for trying out [geom_hachure()]. The terra package cannot store
+#' a raster as ordinary package data, so this function reads the raster from
+#' a file in the package.
+#'
+#' @returns A `SpatRaster` with one layer, `elevation`, in metres above sea
+#'   level. The cells are about 550 m across, in longitude and latitude
+#'   (WGS 84). Cells in the sea are `NA`.
+#' @source Terrain Tiles on the Registry of Open Data on AWS,
+#'   <https://registry.opendata.aws/terrain-tiles/>, downloaded with the
+#'   elevatr package. The tiles for Hawaii come from public-domain data of
+#'   the United States Geological Survey.
+#' @export
+#' @examples
+#' hawaii_elevation()
+hawaii_elevation <- function() {
+  terra::rast(
+    system.file("extdata", "hawaii-elevation.tif", package = "ggwatercolor")
+  )
+}
