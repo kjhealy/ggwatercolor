@@ -11,6 +11,7 @@
 paint_settings <- function(
   by = "feature",
   blend = "over",
+  monochrome = FALSE,
   pooling = 0.25,
   pooling_size = 12,
   rim = 0.25,
@@ -25,6 +26,7 @@ paint_settings <- function(
 ) {
   by <- rlang::arg_match(by, c("feature", "fill"), error_call = call)
   blend <- rlang::arg_match(blend, c("over", "multiply"), error_call = call)
+  check_bool(monochrome, call = call)
   check_number(pooling, min = 0, call = call)
   check_number(pooling_size, min = 0, exclusive = TRUE, call = call)
   check_number(rim, min = 0, call = call)
@@ -42,6 +44,7 @@ paint_settings <- function(
   list(
     by = by,
     blend = blend,
+    monochrome = monochrome,
     pooling = pooling,
     pooling_size = pooling_size,
     rim = rim,

@@ -1,5 +1,6 @@
 # ggwatercolor (development version)
 
+* `geom_sf_wash()` and the watercolor fill geoms gain a `monochrome` argument. `monochrome = TRUE` paints in greys of the same lightness as the colours.
 * New `hawaii` dataset holds outlines of the eight main Hawaiian islands.
 * New `draw_key_watercolor()` draws legend keys as painted swatches. It is the default key for the watercolor fill geoms.
 * ggwatercolor now lowers the resolution of very large panels, with a warning, to limit memory use. The `ggwatercolor.max_cells` option sets the limit.

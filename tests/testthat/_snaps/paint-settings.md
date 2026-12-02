@@ -11,6 +11,11 @@
       Error in `painter()`:
       ! `blend` must be one of "over" or "multiply", not "screen".
     Code
+      painter(monochrome = "yes")
+    Condition
+      Error in `painter()`:
+      ! `monochrome` must be `TRUE` or `FALSE`, not a string.
+    Code
       painter(pooling = -1)
     Condition
       Error in `painter()`:

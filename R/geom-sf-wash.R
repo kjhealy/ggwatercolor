@@ -33,6 +33,9 @@
 #' @param width Nominal reach of the wash, in millimetres.
 #' @param direction Where to paint the wash: `"out"` for outside the shapes,
 #'   `"in"` for inside them, or `"both"`.
+#' @param monochrome If `TRUE`, paint in greys instead of colours. Each colour
+#'   becomes the grey of the same lightness, so mapped fills keep their
+#'   order from light to dark.
 #' @param fade Exponent of the fade. Values above 1 concentrate pigment near
 #'   the edge of the shape.
 #' @param roughness Variation in how far the wash reaches, between 0 (an even
@@ -59,6 +62,12 @@
 #'   geom_sf(data = coast, fill = "#F8F5EA") +
 #'   theme_void()
 #'
+#' # Paint in greys
+#' ggplot() +
+#'   geom_sf_wash(data = coast, monochrome = TRUE, seed = 1) +
+#'   geom_sf(data = coast, fill = NA) +
+#'   theme_void()
+#'
 #' # Tint the inside of each shape instead
 #' ggplot(nc[1:12, ]) +
 #'   geom_sf_wash(aes(fill = NAME), direction = "in", width = 2, seed = 1) +
@@ -73,6 +82,7 @@ geom_sf_wash <- function(
   ...,
   width = 4,
   direction = c("out", "in", "both"),
+  monochrome = FALSE,
   fade = 1.6,
   roughness = 0.6,
   reach_size = 1.75 * width,
@@ -85,6 +95,7 @@ geom_sf_wash <- function(
   inherit.aes = TRUE
 ) {
   direction <- rlang::arg_match(direction)
+  check_bool(monochrome)
   check_number(width, min = 0, exclusive = TRUE)
   check_number(fade, min = 0, exclusive = TRUE)
   check_number(roughness, min = 0, max = 1)
@@ -109,6 +120,7 @@ geom_sf_wash <- function(
       params = rlang::list2(
         width = width,
         direction = direction,
+        monochrome = monochrome,
         fade = fade,
         roughness = roughness,
         reach_size = reach_size,
@@ -133,7 +145,7 @@ GeomSfWash <- ggplot2::ggproto(
   ggplot2::Geom,
   required_aes = "geometry",
   default_aes = ggplot2::aes(fill = "#4E9DB5", alpha = 0.75),
-  draw_key = ggplot2::draw_key_rect,
+  draw_key = draw_key_wash,
 
   draw_panel = function(
     self,
@@ -142,6 +154,7 @@ GeomSfWash <- ggplot2::ggproto(
     coord,
     width = 4,
     direction = "out",
+    monochrome = FALSE,
     fade = 1.6,
     roughness = 0.6,
     reach_size = 1.75 * width,
@@ -169,6 +182,7 @@ GeomSfWash <- ggplot2::ggproto(
       settings = list(
         width = width,
         direction = direction,
+        monochrome = monochrome,
         fade = fade,
         roughness = roughness,
         reach_size = reach_size,

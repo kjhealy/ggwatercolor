@@ -13,6 +13,7 @@ test_settings <- function(...) {
     list(
       by = "feature",
       blend = "over",
+      monochrome = FALSE,
       pooling = 0.25,
       pooling_size = 12,
       rim = 0.25,
@@ -201,4 +202,20 @@ test_that("a paint grob blends its units with blend = \"multiply\"", {
 
   expect_length(content$children, 1)
   expect_s3_class(content$children[[1]], "GridGroup")
+})
+
+test_that("a monochrome paint grob paints in grey", {
+  local_panel()
+  grob <- paint_grob(
+    sf::st_sfc(square(0.3, 0.7, 0.3, 0.7)),
+    fill = "#B9794F",
+    alpha = 0.5,
+    settings = test_settings(monochrome = TRUE)
+  )
+
+  painted <- as.matrix(grid::makeContent(grob)$children[[1]]$raster)
+  channels <- grDevices::col2rgb(painted)
+
+  expect_true(all(channels["red", ] == channels["green", ]))
+  expect_true(all(channels["green", ] == channels["blue", ]))
 })

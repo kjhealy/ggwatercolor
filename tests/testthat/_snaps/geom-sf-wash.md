@@ -19,6 +19,11 @@
       Error in `geom_sf_wash()`:
       ! `width` must be greater than 0, not -1.
     Code
+      geom_sf_wash(monochrome = 1)
+    Condition
+      Error in `geom_sf_wash()`:
+      ! `monochrome` must be `TRUE` or `FALSE`, not a number.
+    Code
       geom_sf_wash(roughness = 2)
     Condition
       Error in `geom_sf_wash()`:

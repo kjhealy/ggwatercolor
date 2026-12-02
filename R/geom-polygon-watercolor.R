@@ -48,6 +48,7 @@ geom_polygon_watercolor <- function(
   ...,
   by = c("feature", "fill"),
   blend = c("over", "multiply"),
+  monochrome = FALSE,
   pooling = 0.25,
   pooling_size = 12,
   rim = 0.25,
@@ -65,6 +66,7 @@ geom_polygon_watercolor <- function(
   paint <- paint_settings(
     by = by,
     blend = blend,
+    monochrome = monochrome,
     pooling = pooling,
     pooling_size = pooling_size,
     rim = rim,

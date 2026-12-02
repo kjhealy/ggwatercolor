@@ -14,6 +14,7 @@ geom_col_watercolor(
   just = 0.5,
   by = c("feature", "fill"),
   blend = c("over", "multiply"),
+  monochrome = FALSE,
   pooling = 0.25,
   pooling_size = 12,
   rim = 0.25,
@@ -118,6 +119,10 @@ own, or \code{"fill"} for columns that share a \code{fill} and \code{alpha} toge
 overlap: \code{"over"} lets later paint cover earlier paint, and \code{"multiply"}
 darkens the overlap as layered pigment would. See the section on
 blending.}
+
+\item{monochrome}{If \code{TRUE}, paint in greys instead of colours. Each colour
+becomes the grey of the same lightness, so mapped fills keep their
+order from light to dark.}
 
 \item{pooling}{Variation in the opacity of the paint across a shape, where
 0 is a flat fill.}

@@ -13,6 +13,7 @@ wash_settings <- function(...) {
     list(
       width = 4,
       direction = "out",
+      monochrome = FALSE,
       fade = 1.6,
       roughness = 0,
       reach_size = 7,
@@ -139,4 +140,20 @@ test_that("the cell limit can be set with an option", {
   withr::local_options(ggwatercolor.max_cells = 123)
 
   expect_equal(max_wash_cells(), 123)
+})
+
+test_that("a monochrome wash grob paints in grey", {
+  local_panel()
+  grob <- wash_grob(
+    sf::st_sfc(square(0.3, 0.7, 0.3, 0.7)),
+    fill = "#4E9DB5",
+    alpha = 0.75,
+    settings = wash_settings(monochrome = TRUE)
+  )
+
+  painted <- as.matrix(grid::makeContent(grob)$children[[1]]$raster)
+  channels <- grDevices::col2rgb(painted)
+
+  expect_true(all(channels["red", ] == channels["green", ]))
+  expect_true(all(channels["green", ] == channels["blue", ]))
 })

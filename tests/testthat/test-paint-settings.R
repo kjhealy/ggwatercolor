@@ -6,6 +6,7 @@ test_that("paint_settings() returns every setting with a seed", {
     c(
       "by",
       "blend",
+      "monochrome",
       "pooling",
       "pooling_size",
       "rim",
@@ -30,6 +31,7 @@ test_that("paint_settings() reports errors from the calling function", {
   expect_snapshot(error = TRUE, {
     painter(by = "group")
     painter(blend = "screen")
+    painter(monochrome = "yes")
     painter(pooling = -1)
     painter(dpi = 0)
   })

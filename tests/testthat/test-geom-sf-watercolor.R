@@ -66,3 +66,11 @@ test_that("geom_sf_watercolor() validates its arguments", {
     geom_sf_watercolor(seed = "a")
   })
 })
+
+test_that("geom_sf_watercolor() passes monochrome to the grob", {
+  p <- ggplot2::ggplot(two_squares()) +
+    geom_sf_watercolor(monochrome = TRUE, seed = 1)
+
+  expect_true(ggplot2::layer_grob(p)[[1]]$settings$monochrome)
+  expect_false(geom_sf_watercolor()[[1]]$geom_params$paint$monochrome)
+})

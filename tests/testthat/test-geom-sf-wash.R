@@ -52,7 +52,22 @@ test_that("geom_sf_wash() validates its arguments", {
   expect_snapshot(error = TRUE, {
     geom_sf_wash(direction = "sideways")
     geom_sf_wash(width = -1)
+    geom_sf_wash(monochrome = 1)
     geom_sf_wash(roughness = 2)
     geom_sf_wash(seed = "a")
   })
+})
+
+test_that("geom_sf_wash() passes monochrome to the grob and the key", {
+  p <- ggplot2::ggplot(two_squares()) +
+    geom_sf_wash(monochrome = TRUE, seed = 1)
+  grob <- ggplot2::layer_grob(p)[[1]]
+  key <- GeomSfWash$draw_key(
+    data.frame(fill = "#4E9DB5", alpha = 0.75),
+    params = list(monochrome = TRUE),
+    size = 5
+  )
+
+  expect_true(grob$settings$monochrome)
+  expect_equal(key$gp$fill, ggplot2::alpha(to_grey("#4E9DB5"), 0.75))
 })

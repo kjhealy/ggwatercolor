@@ -52,7 +52,7 @@ makeContent.paint_grob <- function(x) {
         grain_size = settings$grain_size / frame$cell,
         seed = unit_seed(settings$seed, i)
       ) |>
-      wash_raster(x$fill[[members[[1]]]]) |>
+      wash_raster(layer_colour(x$fill[[members[[1]]]], settings$monochrome)) |>
       frame_raster_grob(window)
   })
 

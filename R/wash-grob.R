@@ -55,7 +55,7 @@ makeContent.wash_grob <- function(x) {
       grain_size = settings$grain_size / frame$cell,
       seed = settings$seed
     ) |>
-      wash_raster(washes$fill[[i]]) |>
+      wash_raster(layer_colour(washes$fill[[i]], settings$monochrome)) |>
       frame_raster_grob(frame)
   })
 

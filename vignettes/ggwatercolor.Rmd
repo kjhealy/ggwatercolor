@@ -185,6 +185,26 @@ Blending needs a graphics device that supports compositing. The ragg devices and
 
 `blend` applies inside one layer. To blend a layer with the layers below it, use the ggblend package.
 
+## Monochrome
+
+Set `monochrome = TRUE` to paint in greys. Each colour becomes the grey of the same lightness. `geom_sf_wash()` and all the fill geoms accept this argument. Give the argument to each layer that you want in grey.
+
+```{r}
+#| label: monochrome
+#| dev.args: !expr list(background = "#F5F5F5")
+#| fig-alt: >
+#|   Map of the eight main Hawaiian islands in shades of grey on pale grey
+#|   paper. Each island has a mottled mid-grey fill and a thin dark outline.
+#|   A grey wash follows each coast and fades to bare paper.
+ggplot(hawaii) +
+  geom_sf_watercolor(monochrome = TRUE, seed = 1929) +
+  geom_sf_wash(monochrome = TRUE, seed = 1929) +
+  geom_sf(fill = NA, colour = "grey20", linewidth = 0.25) +
+  theme_paper_void(paper = "#F5F5F5", ink = "grey20")
+```
+
+`monochrome` changes only the paint. The built-in papers have a slight tint, so the example sets a grey `paper` and a grey `ink`.
+
 ## Paper
 
 `theme_paper()` keeps the axes and a light grid. `theme_paper_void()` removes all parts of the plot except the paper, which is useful for maps.
