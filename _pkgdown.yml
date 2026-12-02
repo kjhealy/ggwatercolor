@@ -16,6 +16,7 @@ reference:
   - geom_col_watercolor
   - geom_area_watercolor
   - geom_point_watercolor
+  - geom_line_watercolor
   - geom_smooth_watercolor
   - draw_key_watercolor
 - title: Themes

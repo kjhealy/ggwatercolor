@@ -1,5 +1,6 @@
 # ggwatercolor (development version)
 
+* New `geom_line_watercolor()` and `geom_path_watercolor()` paint each line as a brush stroke whose width changes along the line.
 * New `geom_point_watercolor()` draws points as small discs of paint. New `geom_smooth_watercolor()` paints the confidence band of a smooth as a wash and the fitted line as a brush stroke.
 * New `geom_hachure()` shows land relief with hachures, fine ink lines that run down each slope. New `hawaii_elevation()` reads example elevation data for it.
 * `geom_sf_wash()` and the watercolor fill geoms gain a `monochrome` argument. `monochrome = TRUE` paints in greys of the same lightness as the colours.

@@ -185,6 +185,24 @@ ggplot(mpg, aes(displ, hwy, colour = drv)) +
 
 The layer paints each point separately, which takes about a hundredth of a second for each point. For thousands of points, use `by = "fill"` to paint all points of one colour together.
 
+## Lines
+
+`geom_line_watercolor()` and `geom_path_watercolor()` paint each line as one stroke of a brush. The stroke gets wider and narrower along the line, and narrows at each end. `linewidth` sets the typical width in millimetres.
+
+```{r}
+#| label: lines
+#| fig-alt: >
+#|   Line chart of the number of unemployed people in the United States from
+#|   1967 to 2015. The line is a blue brush stroke that gets wider and
+#|   narrower along its length.
+ggplot(economics, aes(date, unemploy / 1000)) +
+  geom_line_watercolor(linewidth = 1.6, seed = 1) +
+  labs(x = NULL, y = "Unemployed (millions)") +
+  theme_paper()
+```
+
+Two more settings change the paint along the line. `pigment_variation` makes the paint thicker and thinner, as when a brush runs low on paint. `dry_brush` breaks the thin passages into fine streaks. Both settings are 0 by default. Use them with care on a chart. The changes are random, so a pale passage does not reflect the data.
+
 ## Blending
 
 When painted areas in one layer overlap, later paint covers earlier paint. Set `blend = "multiply"` to darken the overlap instead, in the way that layers of pigment do. A lower `alpha` keeps the overlaps easy to read.

@@ -88,3 +88,25 @@ draw_key_smooth_watercolor <- function(data, params, size) {
   }
   grid::grobTree(draw_key_watercolor(band, list(paint = paint), size), stroke)
 }
+
+#' Legend key for watercolor lines
+#'
+#' A short brush stroke across the key.
+#'
+#' @inheritParams ggplot2::draw_key
+#'
+#' @returns A grob.
+#' @noRd
+draw_key_line_watercolor <- function(data, params, size) {
+  brush <- params$brush %||% brush_settings(seed = 1)
+  # A key is too short for a long taper.
+  brush$taper <- min(brush$taper, 1)
+
+  brush_grob(
+    paths = list(cbind(c(0.1, 0.9), c(0.5, 0.5))),
+    colour = data$colour %||% "#4E9DB5",
+    alpha = data$alpha %||% 0.7,
+    width = data$linewidth %||% 1.2,
+    settings = brush
+  )
+}
