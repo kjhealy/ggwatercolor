@@ -18,6 +18,7 @@ geom_sf_watercolor(
   ...,
   by = c("feature", "fill"),
   blend = c("over", "multiply"),
+  monochrome = FALSE,
   pooling = 0.25,
   pooling_size = 12,
   rim = 0.25,
@@ -151,6 +152,12 @@ geom_sf_watercolor(
   `"over"` lets later paint cover earlier paint, and `"multiply"`
   darkens the overlap as layered pigment would. See the section on
   blending.
+
+- monochrome:
+
+  If `TRUE`, paint in greys instead of colours. Each colour becomes the
+  grey of the same lightness, so mapped fills keep their order from
+  light to dark.
 
 - pooling:
 

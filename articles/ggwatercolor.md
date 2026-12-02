@@ -198,6 +198,31 @@ layer uses `blend = "over"` and gives a warning.
 `blend` applies inside one layer. To blend a layer with the layers below
 it, use the ggblend package.
 
+## Monochrome
+
+Set `monochrome = TRUE` to paint in greys. Each colour becomes the grey
+of the same lightness.
+[`geom_sf_wash()`](https://kjhealy.github.io/ggwatercolor/reference/geom_sf_wash.md)
+and all the fill geoms accept this argument. Give the argument to each
+layer that you want in grey.
+
+``` r
+
+ggplot(hawaii) +
+  geom_sf_watercolor(monochrome = TRUE, seed = 1929) +
+  geom_sf_wash(monochrome = TRUE, seed = 1929) +
+  geom_sf(fill = NA, colour = "grey20", linewidth = 0.25) +
+  theme_paper_void(paper = "#F5F5F5", ink = "grey20")
+```
+
+![Map of the eight main Hawaiian islands in shades of grey on pale grey
+paper. Each island has a mottled mid-grey fill and a thin dark outline.
+A grey wash follows each coast and fades to bare
+paper.](ggwatercolor_files/figure-html/monochrome-1.png)
+
+`monochrome` changes only the paint. The built-in papers have a slight
+tint, so the example sets a grey `paper` and a grey `ink`.
+
 ## Paper
 
 [`theme_paper()`](https://kjhealy.github.io/ggwatercolor/reference/theme_paper.md)

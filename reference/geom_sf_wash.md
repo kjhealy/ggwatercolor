@@ -19,6 +19,7 @@ geom_sf_wash(
   ...,
   width = 4,
   direction = c("out", "in", "both"),
+  monochrome = FALSE,
   fade = 1.6,
   roughness = 0.6,
   reach_size = 1.75 * width,
@@ -147,6 +148,12 @@ geom_sf_wash(
   Where to paint the wash: `"out"` for outside the shapes, `"in"` for
   inside them, or `"both"`.
 
+- monochrome:
+
+  If `TRUE`, paint in greys instead of colours. Each colour becomes the
+  grey of the same lightness, so mapped fills keep their order from
+  light to dark.
+
 - fade:
 
   Exponent of the fade. Values above 1 concentrate pigment near the edge
@@ -243,6 +250,13 @@ coast <- sf::st_union(nc)
 ggplot() +
   geom_sf_wash(data = coast, seed = 1) +
   geom_sf(data = coast, fill = "#F8F5EA") +
+  theme_void()
+
+
+# Paint in greys
+ggplot() +
+  geom_sf_wash(data = coast, monochrome = TRUE, seed = 1) +
+  geom_sf(data = coast, fill = NA) +
   theme_void()
 
 

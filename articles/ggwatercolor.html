@@ -238,6 +238,24 @@ layer uses <code>blend = "over"</code> and gives a warning.</p>
 the layers below it, use the ggblend package.</p>
 </div>
 <div class="section level2">
+<h2 id="monochrome">Monochrome<a class="anchor" aria-label="anchor" href="#monochrome"></a>
+</h2>
+<p>Set <code>monochrome = TRUE</code> to paint in greys. Each colour
+becomes the grey of the same lightness. <code><a href="../reference/geom_sf_wash.html">geom_sf_wash()</a></code> and
+all the fill geoms accept this argument. Give the argument to each layer
+that you want in grey.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hawaii</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/geom_sf_watercolor.html">geom_sf_watercolor</a></span><span class="op">(</span>monochrome <span class="op">=</span> <span class="cn">TRUE</span>, seed <span class="op">=</span> <span class="fl">1929</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/geom_sf_wash.html">geom_sf_wash</a></span><span class="op">(</span>monochrome <span class="op">=</span> <span class="cn">TRUE</span>, seed <span class="op">=</span> <span class="fl">1929</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="cn">NA</span>, colour <span class="op">=</span> <span class="st">"grey20"</span>, linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/theme_paper.html">theme_paper_void</a></span><span class="op">(</span>paper <span class="op">=</span> <span class="st">"#F5F5F5"</span>, ink <span class="op">=</span> <span class="st">"grey20"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ggwatercolor_files/figure-html/monochrome-1.png" class="r-plt" alt="Map of the eight main Hawaiian islands in shades of grey on pale grey paper. Each island has a mottled mid-grey fill and a thin dark outline. A grey wash follows each coast and fades to bare paper." width="100%"></p>
+<p><code>monochrome</code> changes only the paint. The built-in papers
+have a slight tint, so the example sets a grey <code>paper</code> and a
+grey <code>ink</code>.</p>
+</div>
+<div class="section level2">
 <h2 id="paper">Paper<a class="anchor" aria-label="anchor" href="#paper"></a>
 </h2>
 <p><code><a href="../reference/theme_paper.html">theme_paper()</a></code> keeps the axes and a light grid.
@@ -248,7 +266,7 @@ paper, which is useful for maps.</p>
 yellow. You can also give any colour.</p>
 <p>The paper is flat by default. Set <code>texture</code> to give the
 paper a fine tooth.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">mpg</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">displ</span>, <span class="va">hwy</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Displacement (litres)"</span>, y <span class="op">=</span> <span class="st">"Highway miles per gallon"</span><span class="op">)</span> <span class="op">+</span></span>

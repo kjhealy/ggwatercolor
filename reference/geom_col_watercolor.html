@@ -58,6 +58,7 @@ instead, as <code><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html
 <span>  just <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"feature"</span>, <span class="st">"fill"</span><span class="op">)</span>,</span>
 <span>  blend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"over"</span>, <span class="st">"multiply"</span><span class="op">)</span>,</span>
+<span>  monochrome <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  pooling <span class="op">=</span> <span class="fl">0.25</span>,</span>
 <span>  pooling_size <span class="op">=</span> <span class="fl">12</span>,</span>
 <span>  rim <span class="op">=</span> <span class="fl">0.25</span>,</span>
@@ -172,6 +173,12 @@ own, or <code>"fill"</code> for columns that share a <code>fill</code> and <code
 overlap: <code>"over"</code> lets later paint cover earlier paint, and <code>"multiply"</code>
 darkens the overlap as layered pigment would. See the section on
 blending.</p></dd>
+
+
+<dt id="arg-monochrome">monochrome<a class="anchor" aria-label="anchor" href="#arg-monochrome"></a></dt>
+<dd><p>If <code>TRUE</code>, paint in greys instead of colours. Each colour
+becomes the grey of the same lightness, so mapped fills keep their
+order from light to dark.</p></dd>
 
 
 <dt id="arg-pooling">pooling<a class="anchor" aria-label="anchor" href="#arg-pooling"></a></dt>

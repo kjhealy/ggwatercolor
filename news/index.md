@@ -2,6 +2,10 @@
 
 ## ggwatercolor (development version)
 
+- [`geom_sf_wash()`](https://kjhealy.github.io/ggwatercolor/reference/geom_sf_wash.md)
+  and the watercolor fill geoms gain a `monochrome` argument.
+  `monochrome = TRUE` paints in greys of the same lightness as the
+  colours.
 - New `hawaii` dataset holds outlines of the eight main Hawaiian
   islands.
 - New

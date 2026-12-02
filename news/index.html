@@ -35,7 +35,9 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ggwatercolor-development-version">ggwatercolor (development version)<a class="anchor" aria-label="anchor" href="#ggwatercolor-development-version"></a></h2>
-<ul><li>New <code>hawaii</code> dataset holds outlines of the eight main Hawaiian islands.</li>
+<ul><li>
+<code><a href="../reference/geom_sf_wash.html">geom_sf_wash()</a></code> and the watercolor fill geoms gain a <code>monochrome</code> argument. <code>monochrome = TRUE</code> paints in greys of the same lightness as the colours.</li>
+<li>New <code>hawaii</code> dataset holds outlines of the eight main Hawaiian islands.</li>
 <li>New <code><a href="../reference/draw_key_watercolor.html">draw_key_watercolor()</a></code> draws legend keys as painted swatches. It is the default key for the watercolor fill geoms.</li>
 <li>ggwatercolor now lowers the resolution of very large panels, with a warning, to limit memory use. The <code>ggwatercolor.max_cells</code> option sets the limit.</li>
 <li>New <code><a href="../reference/geom_polygon_watercolor.html">geom_polygon_watercolor()</a></code>, <code><a href="../reference/geom_col_watercolor.html">geom_col_watercolor()</a></code>, <code><a href="../reference/geom_area_watercolor.html">geom_area_watercolor()</a></code>, and <code><a href="../reference/geom_area_watercolor.html">geom_density_watercolor()</a></code> bring watercolor fills to ordinary plots.</li>
