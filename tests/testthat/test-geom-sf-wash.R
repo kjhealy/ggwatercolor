@@ -1,0 +1,58 @@
+two_squares <- function() {
+  corners <- rbind(c(0, 0), c(1, 0), c(1, 1), c(0, 1), c(0, 0))
+  sf::st_sf(
+    name = c("a", "b"),
+    geometry = sf::st_sfc(
+      sf::st_polygon(list(corners)),
+      sf::st_polygon(list(corners + 3)),
+      crs = 3857
+    )
+  )
+}
+
+test_that("geom_sf_wash() adds a wash layer and coord_sf()", {
+  p <- ggplot2::ggplot(two_squares()) + geom_sf_wash(seed = 1)
+
+  expect_s3_class(p$layers[[1]]$geom, "GeomSfWash")
+  expect_s3_class(p$coordinates, "CoordSf")
+  expect_s3_class(ggplot2::layer_grob(p)[[1]], "wash_grob")
+})
+
+test_that("geom_sf_wash() renders to a device", {
+  p <- ggplot2::ggplot(two_squares()) +
+    geom_sf_wash(ggplot2::aes(fill = name), direction = "both", dpi = 72)
+  file <- withr::local_tempfile(fileext = ".png")
+
+  ggplot2::ggsave(file, p, width = 3, height = 3, dpi = 72)
+
+  expect_gt(file.size(file), 0)
+})
+
+test_that("geom_sf_wash() fixes a seed when none is given", {
+  layer <- geom_sf_wash()[[1]]
+
+  expect_true(rlang::is_integerish(layer$geom_params$seed, n = 1))
+})
+
+test_that("geom_sf_wash() draws nothing for empty data", {
+  p <- ggplot2::ggplot(two_squares()[0, ]) + geom_sf_wash(seed = 1)
+
+  expect_s3_class(ggplot2::layer_grob(p)[[1]], "zeroGrob")
+})
+
+test_that("geom_sf_wash() needs coord_sf()", {
+  p <- ggplot2::ggplot(two_squares()) +
+    geom_sf_wash(seed = 1) +
+    ggplot2::coord_cartesian()
+
+  expect_snapshot(ggplot2::layer_grob(p), error = TRUE)
+})
+
+test_that("geom_sf_wash() validates its arguments", {
+  expect_snapshot(error = TRUE, {
+    geom_sf_wash(direction = "sideways")
+    geom_sf_wash(width = -1)
+    geom_sf_wash(roughness = 2)
+    geom_sf_wash(seed = "a")
+  })
+})

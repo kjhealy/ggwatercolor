@@ -1,0 +1,13 @@
+docs
+inst/doc
+scratch
+tmp
+CLAUDE.md
+.claude
+.DS_Store
+Rplots.pdf
+.Rhistory
+.RData
+.Rproj.user
+.httr-oauth
+.quarto

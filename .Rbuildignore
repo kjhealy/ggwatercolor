@@ -1,0 +1,13 @@
+^LICENSE\.md$
+^[.]?air[.]toml$
+^\.vscode$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^scratch$
+^tmp$
+^CLAUDE\.md$
+^\.claude$
+^Rplots\.pdf$
+^data-raw$
+^README\.Rmd$

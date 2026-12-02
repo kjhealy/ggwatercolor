@@ -1,0 +1,33 @@
+Package: ggwatercolor
+Title: Watercolor Effects for ggplot2
+Version: 0.0.0.9000
+Authors@R: 
+    person("Kieran", "Healy", , "kjhealy@gmail.com", role = c("aut", "cre"),
+           comment = c(ORCID = "https://orcid.org/0000-0001-9114-981X"))
+Description: A ggplot2 extension that emulates watercolor techniques, such
+    as the soft coastal washes found on archival maps.
+License: MIT + file LICENSE
+Config/roxygen2/version: 8.1.1
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Suggests: 
+    knitr,
+    patchwork,
+    ragg,
+    rmarkdown,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Imports: 
+    ambient,
+    cli,
+    ggplot2 (>= 4.0.0),
+    grid,
+    rlang,
+    S7,
+    sf,
+    terra,
+    withr
+Depends: 
+    R (>= 4.2.0)
+LazyData: true
+VignetteBuilder: knitr

@@ -1,0 +1,20 @@
+url: ~
+template:
+  bootstrap: 5
+
+reference:
+- title: Layers
+  contents:
+  - geom_sf_wash
+  - geom_sf_watercolor
+  - geom_polygon_watercolor
+  - geom_col_watercolor
+  - geom_area_watercolor
+  - draw_key_watercolor
+- title: Themes
+  contents:
+  - theme_paper
+  - element_paper
+- title: Data
+  contents:
+  - hawaii
