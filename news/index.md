@@ -1,0 +1,44 @@
+# Changelog
+
+## ggwatercolor (development version)
+
+- New `hawaii` dataset holds outlines of the eight main Hawaiian
+  islands.
+- New
+  [`draw_key_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/draw_key_watercolor.md)
+  draws legend keys as painted swatches. It is the default key for the
+  watercolor fill geoms.
+- ggwatercolor now lowers the resolution of very large panels, with a
+  warning, to limit memory use. The `ggwatercolor.max_cells` option sets
+  the limit.
+- New
+  [`geom_polygon_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_polygon_watercolor.md),
+  [`geom_col_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_col_watercolor.md),
+  [`geom_area_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_area_watercolor.md),
+  and
+  [`geom_density_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_area_watercolor.md)
+  bring watercolor fills to ordinary plots.
+- The watercolor geoms gain a `blend` argument. `blend = "multiply"`
+  darkens the paint where painted areas in a layer overlap.
+- [`theme_paper()`](https://kjhealy.github.io/ggwatercolor/reference/theme_paper.md)
+  and
+  [`theme_paper_void()`](https://kjhealy.github.io/ggwatercolor/reference/theme_paper.md)
+  accept `paper = "warm"` for a yellower paper than the default
+  `"neutral"`.
+- New
+  [`element_paper()`](https://kjhealy.github.io/ggwatercolor/reference/element_paper.md)
+  draws a theme background with the fine tooth of watercolor paper.
+- New
+  [`theme_paper()`](https://kjhealy.github.io/ggwatercolor/reference/theme_paper.md)
+  and
+  [`theme_paper_void()`](https://kjhealy.github.io/ggwatercolor/reference/theme_paper.md)
+  give plots an off-white paper background and dark brown ink, with an
+  optional paper texture.
+- New
+  [`geom_sf_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_sf_watercolor.md)
+  fills simple features with uneven, brush-like paint, either feature by
+  feature or for all features that share a fill.
+- New
+  [`geom_sf_wash()`](https://kjhealy.github.io/ggwatercolor/reference/geom_sf_wash.md)
+  paints a soft watercolor wash along the edges of simple features, such
+  as the coastal tint on archival maps.

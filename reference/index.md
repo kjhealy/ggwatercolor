@@ -1,0 +1,30 @@
+# Package index
+
+## Layers
+
+- [`geom_sf_wash()`](https://kjhealy.github.io/ggwatercolor/reference/geom_sf_wash.md)
+  : Watercolor wash around simple features
+- [`geom_sf_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_sf_watercolor.md)
+  : Watercolor fills for simple features
+- [`geom_polygon_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_polygon_watercolor.md)
+  : Watercolor polygons
+- [`geom_col_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_col_watercolor.md)
+  : Watercolor columns
+- [`geom_area_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_area_watercolor.md)
+  [`geom_density_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_area_watercolor.md)
+  : Watercolor areas and densities
+- [`draw_key_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/draw_key_watercolor.md)
+  : Legend key for watercolor fills
+
+## Themes
+
+- [`theme_paper()`](https://kjhealy.github.io/ggwatercolor/reference/theme_paper.md)
+  [`theme_paper_void()`](https://kjhealy.github.io/ggwatercolor/reference/theme_paper.md)
+  : Paper themes
+- [`element_paper()`](https://kjhealy.github.io/ggwatercolor/reference/element_paper.md)
+  : Theme element for textured paper
+
+## Data
+
+- [`hawaii`](https://kjhealy.github.io/ggwatercolor/reference/hawaii.md)
+  : The main Hawaiian islands

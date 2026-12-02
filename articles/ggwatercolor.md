@@ -1,0 +1,245 @@
+# Get started with ggwatercolor
+
+ggwatercolor draws ggplot2 maps and charts in the style of watercolor
+paint. This article shows the layers in the package and the settings
+that change how the paint looks.
+
+``` r
+
+library(ggplot2)
+library(ggwatercolor)
+```
+
+## Washes and fills
+
+The package has two kinds of paint layer.
+
+- A wash is a band of colour along the edge of a shape. The wash is
+  strongest at the edge and fades to nothing.
+  [`geom_sf_wash()`](https://kjhealy.github.io/ggwatercolor/reference/geom_sf_wash.md)
+  paints washes.
+- A fill covers the inside of a shape with uneven paint.
+  [`geom_sf_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_sf_watercolor.md)
+  paints fills.
+
+Each layer draws only paint. To draw outlines, add
+[`geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html) with
+`fill = NA`.
+
+``` r
+
+ggplot(hawaii) +
+  geom_sf_watercolor(seed = 1929) +
+  geom_sf_wash(seed = 1929) +
+  geom_sf(fill = NA, colour = "#5E4A36", linewidth = 0.25) +
+  theme_paper_void()
+```
+
+![Map of the eight main Hawaiian islands on off-white paper, with a
+mottled brown fill on the land, thin dark outlines, and a blue wash that
+fades away from each coast.](ggwatercolor_files/figure-html/basic-1.png)
+
+The `fill` aesthetic sets the colour of the paint in both layers. The
+`alpha` aesthetic sets the opacity.
+
+## Seeds
+
+The paint uses random noise. If you do not set `seed`, each layer picks
+a seed when you create the layer. The plot then looks the same each time
+you draw it, but a new call gives a different picture. Set `seed` to get
+the same picture from the same code.
+
+## Sizes are lengths on the page
+
+ggwatercolor computes the paint when the device draws the plot. The
+settings that control size are in millimetres on the page, not in the
+units of the data. A wash with `width = 4` reaches about 4 mm from the
+coast in any map projection and in a panel of any size.
+
+## Wash settings
+
+`width` sets how far the wash reaches. `roughness` sets how much the
+reach changes along the edge. `granulation` sets the strength of the
+pigment grain.
+
+``` r
+
+library(patchwork)
+
+maui <- hawaii[hawaii$island %in% c("Maui", "Lanai", "Molokai", "Kahoolawe"), ]
+
+wash_map <- function(title, ...) {
+  ggplot(maui) +
+    geom_sf_wash(seed = 1, ...) +
+    geom_sf(fill = NA, colour = "#5E4A36", linewidth = 0.25) +
+    labs(title = title) +
+    theme_paper_void(base_size = 9)
+}
+
+wash_map("width = 2", width = 2) +
+  wash_map("width = 6, roughness = 0", width = 6, roughness = 0) +
+  wash_map("width = 6, granulation = 1", width = 6, granulation = 1) +
+  plot_annotation(theme = theme_paper_void())
+```
+
+![Three maps of the island of Maui and its neighbours. The first has a
+narrow blue wash. The second has a wide wash with an even outer edge.
+The third has a wide wash with strong visible
+grain.](ggwatercolor_files/figure-html/wash-settings-1.png)
+
+`direction` sets the side of the edge that gets the wash. Use `"in"` to
+tint the inside of each shape, in the way that old political maps tint
+each border.
+
+``` r
+
+ggplot(hawaii) +
+  geom_sf_wash(aes(fill = island), direction = "in", width = 3, seed = 1) +
+  geom_sf(fill = NA, colour = "#5E4A36", linewidth = 0.25) +
+  theme_paper_void() +
+  theme(legend.position = "none")
+```
+
+![Map of the Hawaiian islands in which each island has a different
+colour of wash along the inside of its coast. The middle of each island
+is bare paper.](ggwatercolor_files/figure-html/direction-1.png)
+
+## Fill settings
+
+Four settings control the look of a fill.
+
+- `pooling` sets how much the opacity changes across the fill.
+- `rim` sets how much extra pigment collects at the edge.
+- `wobble` sets how far the edge of the paint moves from the edge of the
+  shape.
+- `granulation` sets the strength of the pigment grain.
+
+``` r
+
+big_island <- hawaii[hawaii$island == "Hawaii", ]
+
+fill_map <- function(title, ...) {
+  ggplot(big_island) +
+    geom_sf_watercolor(seed = 1, ...) +
+    labs(title = title) +
+    theme_paper_void(base_size = 9)
+}
+
+fill_map("Flat", pooling = 0, rim = 0, wobble = 0, granulation = 0) +
+  fill_map("Default") +
+  fill_map("Strong", pooling = 0.6, rim = 0.5, wobble = 0.8) +
+  plot_annotation(theme = theme_paper_void())
+```
+
+![Three maps of the island of Hawaii painted brown. The first is flat
+with a clean edge. The second uses the default settings. The third is
+blotchy with a dark rim and a ragged
+edge.](ggwatercolor_files/figure-html/fill-settings-1.png)
+
+By default,
+[`geom_sf_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_sf_watercolor.md)
+paints each feature separately. Use `by = "fill"` to paint all features
+of one colour as a single area. See the README for a comparison.
+
+## Charts
+
+Four geoms bring the same fills to ordinary charts.
+
+| Watercolor geom | ggplot2 geom |
+|----|----|
+| [`geom_col_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_col_watercolor.md) | [`geom_col()`](https://ggplot2.tidyverse.org/reference/geom_bar.html) |
+| [`geom_area_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_area_watercolor.md) | [`geom_area()`](https://ggplot2.tidyverse.org/reference/geom_ribbon.html) |
+| [`geom_density_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_area_watercolor.md) | [`geom_density()`](https://ggplot2.tidyverse.org/reference/geom_density.html) |
+| [`geom_polygon_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_polygon_watercolor.md) | [`geom_polygon()`](https://ggplot2.tidyverse.org/reference/geom_polygon.html) |
+
+These geoms accept the same paint settings as
+[`geom_sf_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_sf_watercolor.md).
+
+``` r
+
+ggplot(economics, aes(date, unemploy / 1000)) +
+  geom_area_watercolor(seed = 1) +
+  labs(x = NULL, y = "Unemployed (millions)") +
+  theme_paper()
+```
+
+![Area chart of the number of unemployed people in the United States
+from 1967 to 2015, painted in mottled brown watercolor with an uneven
+edge.](ggwatercolor_files/figure-html/area-1.png)
+
+[`geom_col_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_col_watercolor.md)
+uses the values in the data as the heights of the columns. Use
+`stat = "count"` to count the rows in each group.
+
+## Blending
+
+When painted areas in one layer overlap, later paint covers earlier
+paint. Set `blend = "multiply"` to darken the overlap instead, in the
+way that layers of pigment do. A lower `alpha` keeps the overlaps easy
+to read.
+
+``` r
+
+ggplot(mpg, aes(hwy, fill = drv)) +
+  geom_density_watercolor(blend = "multiply", alpha = 0.35, seed = 2) +
+  scale_fill_manual(values = c("#B9794F", "#4E9DB5", "#D9B25A")) +
+  labs(x = "Highway miles per gallon", y = "Density", fill = "Drive") +
+  theme_paper()
+```
+
+![Three overlapping density curves of highway fuel economy, painted in
+brown, blue, and yellow watercolor. The paint is darker where the curves
+overlap.](ggwatercolor_files/figure-html/blend-1.png)
+
+Blending needs a graphics device that supports compositing. The ragg
+devices and the Cairo devices support compositing. On other devices, the
+layer uses `blend = "over"` and gives a warning.
+
+`blend` applies inside one layer. To blend a layer with the layers below
+it, use the ggblend package.
+
+## Paper
+
+[`theme_paper()`](https://kjhealy.github.io/ggwatercolor/reference/theme_paper.md)
+keeps the axes and a light grid.
+[`theme_paper_void()`](https://kjhealy.github.io/ggwatercolor/reference/theme_paper.md)
+removes all parts of the plot except the paper, which is useful for
+maps.
+
+The `paper` argument sets the colour of the paper. `"neutral"` is the
+default. `"warm"` is more yellow. You can also give any colour.
+
+The paper is flat by default. Set `texture` to give the paper a fine
+tooth.
+
+``` r
+
+ggplot(mpg, aes(displ, hwy)) +
+  geom_point() +
+  labs(x = "Displacement (litres)", y = "Highway miles per gallon") +
+  theme_paper(paper = "warm", texture = 0.05)
+```
+
+![Scatterplot of engine displacement against highway fuel economy on
+warm off-white paper with a fine speckled texture across the whole
+plot.](ggwatercolor_files/figure-html/paper-1.png)
+
+If you combine plots with patchwork, also give the theme to
+`plot_annotation(theme = )`. Otherwise the space between the plots stays
+white.
+
+A map has a fixed shape, so the paper does not always fill the image.
+[`ggsave()`](https://ggplot2.tidyverse.org/reference/ggsave.html) fills
+the remaining space with the colour of the paper. In an R Markdown or
+Quarto document, set the background colour of the graphics device to the
+colour of the paper. For the ragg device, use the chunk option
+`dev.args = list(background = "#F4F3ED")`.
+
+## Resolution and speed
+
+Each paint layer is a raster image. The `dpi` argument sets the
+resolution of the image. The default is 300. Use a lower value to draw
+faster, or a higher value for print.
+
+For a very large panel, ggwatercolor lowers the resolution and gives a
+warning. To change the limit, set the `ggwatercolor.max_cells` option.
