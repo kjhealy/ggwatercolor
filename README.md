@@ -123,6 +123,8 @@ The same paint works on ordinary charts. `geom_col_watercolor()`,
 `geom_area_watercolor()`, and `geom_density_watercolor()` follow
 `geom_col()`, `geom_area()`, and `geom_density()`.
 `geom_polygon_watercolor()` paints any polygon.
+`geom_point_watercolor()` and `geom_smooth_watercolor()` paint points
+and smoothed lines.
 
 ``` r
 ggplot(mpg, aes(class, fill = drv)) +

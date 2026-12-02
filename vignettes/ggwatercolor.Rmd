@@ -164,6 +164,27 @@ ggplot(economics, aes(date, unemploy / 1000)) +
 
 `geom_col_watercolor()` uses the values in the data as the heights of the columns. Use `stat = "count"` to count the rows in each group.
 
+## Points and smooths
+
+`geom_point_watercolor()` draws each point as a small disc of paint. `geom_smooth_watercolor()` paints the confidence band of a smooth as a pale wash, and the fitted line as a brush stroke. These two geoms use the `colour` aesthetic for the colour of the paint, as `geom_point()` and `geom_smooth()` do.
+
+```{r}
+#| label: points
+#| fig-alt: >
+#|   Scatterplot of engine displacement against highway fuel economy. The
+#|   points are small discs of brown, blue, and yellow paint for three drive
+#|   types. A painted line with a pale band shows a straight-line fit for
+#|   each drive type.
+ggplot(mpg, aes(displ, hwy, colour = drv)) +
+  geom_point_watercolor(alpha = 0.3, size = 2.5, seed = 1) +
+  geom_smooth_watercolor(method = "lm", formula = y ~ x, seed = 2) +
+  scale_colour_manual(values = c("#B9794F", "#4E9DB5", "#D9B25A")) +
+  labs(x = "Displacement (litres)", y = "Highway miles per gallon", colour = "Drive") +
+  theme_paper()
+```
+
+The layer paints each point separately, which takes about a hundredth of a second for each point. For thousands of points, use `by = "fill"` to paint all points of one colour together.
+
 ## Blending
 
 When painted areas in one layer overlap, later paint covers earlier paint. Set `blend = "multiply"` to darken the overlap instead, in the way that layers of pigment do. A lower `alpha` keeps the overlaps easy to read.

@@ -40,3 +40,51 @@ draw_key_watercolor <- function(data, params, size) {
     settings = paint
   )
 }
+
+#' Legend keys for watercolor points and smooths
+#'
+#' `draw_key_point_watercolor()` paints a disc of the size of the points.
+#' `draw_key_smooth_watercolor()` paints a stroke, over a swatch of the band
+#' if the layer shows one.
+#'
+#' @inheritParams ggplot2::draw_key
+#'
+#' @returns A grob.
+#' @noRd
+draw_key_point_watercolor <- function(data, params, size) {
+  paint <- params$paint %||% point_paint_settings(seed = 1)
+  paint$blend <- "over"
+
+  paint_grob(
+    geometry = NULL,
+    fill = data$colour %||% "#B9794F",
+    alpha = data$alpha %||% 0.55,
+    settings = paint,
+    page_shapes = page_discs(0.5, 0.5, point_radius(data$size %||% 3.5))
+  )
+}
+
+draw_key_smooth_watercolor <- function(data, params, size) {
+  paint <- params$paint %||% paint_settings(seed = 1)
+  paint$blend <- "over"
+
+  stroke <- paint_grob(
+    geometry = NULL,
+    fill = data$colour %||% "#4E9DB5",
+    alpha = params$stroke_alpha %||% 0.7,
+    settings = stroke_settings(paint),
+    page_shapes = page_strokes(
+      list(cbind(c(0.1, 0.9), c(0.5, 0.5))),
+      width = data$linewidth %||% 1.2
+    )
+  )
+  if (!isTRUE(params$se)) {
+    return(stroke)
+  }
+
+  band <- data
+  if (is.null(data$fill) || is.na(data$fill)) {
+    band$fill <- data$colour %||% "#4E9DB5"
+  }
+  grid::grobTree(draw_key_watercolor(band, list(paint = paint), size), stroke)
+}

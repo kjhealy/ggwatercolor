@@ -57,3 +57,29 @@ paint_settings <- function(
     seed = seed
   )
 }
+
+#' Settings for a brush stroke that goes with a fill
+#'
+#' A stroke is narrow, so its pooling, rim and wobble work at a smaller
+#' scale than those of a fill. The stroke keeps the grain, resolution, and
+#' colour mode of the fill, and uses a different seed.
+#'
+#' @param paint Settings from `paint_settings()`.
+#'
+#' @returns A named list of settings.
+#' @noRd
+stroke_settings <- function(paint) {
+  utils::modifyList(
+    paint,
+    list(
+      by = "feature",
+      pooling = 0.2,
+      pooling_size = 3,
+      rim = 0.35,
+      rim_width = 0.3,
+      wobble = 0.15,
+      wobble_size = 1.2,
+      seed = unit_seed(paint$seed, 1000)
+    )
+  )
+}

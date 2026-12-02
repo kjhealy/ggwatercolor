@@ -4,16 +4,23 @@
 #' known, so that their dimensions are lengths on the page. Each unit of paint
 #' is computed on a window of cells around it, not on the whole panel.
 #'
-#' @param geometry An `sfc` of shapes in the npc coordinates of the viewport.
+#' @param geometry An `sfc` of shapes in the npc coordinates of the viewport,
+#'   or `NULL` if `page_shapes` is given.
 #' @param fill,alpha Colour and typical opacity of the paint for each shape.
+#' @param page_shapes Shapes with sizes on the page, from `page_discs()` or
+#'   `page_strokes()`, to use instead of `geometry`.
 #' @param settings A list of paint settings, with lengths in millimetres. See
 #'   `geom_sf_watercolor()`.
 #'
 #' @returns A gTree of class `paint_grob`.
 #' @noRd
-paint_grob <- function(geometry, fill, alpha, settings) {
+paint_grob <- function(geometry, fill, alpha, settings, page_shapes = NULL) {
+  if (!is.null(geometry)) {
+    geometry <- sf::st_set_crs(geometry, NA)
+  }
   grid::gTree(
-    geometry = sf::st_set_crs(geometry, NA),
+    geometry = geometry,
+    page_shapes = page_shapes,
     fill = fill,
     alpha = alpha,
     settings = settings,
@@ -30,7 +37,11 @@ makeContent.paint_grob <- function(x) {
   )
   pad <- settings$wobble + 1
   frame <- wash_frame(panel_mm, pad = pad, dpi = settings$dpi)
-  shapes <- x$geometry * diag(panel_mm)
+  shapes <- if (is.null(x$page_shapes)) {
+    x$geometry * diag(panel_mm)
+  } else {
+    page_outlines(x$page_shapes, panel_mm)
+  }
 
   units <- paint_units(x$fill, x$alpha, settings$by)
   layers <- lapply(seq_along(units), \(i) {
