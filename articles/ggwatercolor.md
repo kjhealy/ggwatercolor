@@ -198,6 +198,63 @@ layer uses `blend = "over"` and gives a warning.
 `blend` applies inside one layer. To blend a layer with the layers below
 it, use the ggblend package.
 
+## Relief
+
+[`geom_hachure()`](https://kjhealy.github.io/ggwatercolor/reference/geom_hachure.md)
+shows the shape of the land with hachures. Hachures are fine ink lines
+that run down each slope, as on engraved maps. The lines are heavier
+where the ground is steeper. Level ground stays bare.
+
+The layer needs a raster of elevation in metres, as a `SpatRaster` from
+the terra package.
+[`hawaii_elevation()`](https://kjhealy.github.io/ggwatercolor/reference/hawaii_elevation.md)
+reads an example raster for the islands in `hawaii`.
+
+``` r
+
+ggplot(hawaii) +
+  geom_hachure(hawaii_elevation(), seed = 1929) +
+  geom_sf_wash(seed = 1929) +
+  geom_sf(fill = NA, colour = "#7A4A2A", linewidth = 0.25) +
+  coord_sf(xlim = c(-158.4, -155.9), ylim = c(20.45, 21.8)) +
+  theme_paper_void()
+```
+
+![Map of the islands from Oahu to Maui. Fine brown lines run down the
+slopes of each island from the high ground to the coast. The lines are
+dense and dark on steep mountains and absent on level plains. A blue
+wash follows each coast.](ggwatercolor_files/figure-html/hachure-1.png)
+
+Set `monochrome = TRUE` to draw the lines in grey. This example also
+gives the wash in grey and sets a grey paper.
+
+``` r
+
+ggplot(hawaii) +
+  geom_hachure(hawaii_elevation(), monochrome = TRUE, seed = 1929) +
+  geom_sf_wash(monochrome = TRUE, seed = 1929) +
+  geom_sf(fill = NA, colour = "grey20", linewidth = 0.25) +
+  coord_sf(xlim = c(-158.4, -155.9), ylim = c(20.45, 21.8)) +
+  theme_paper_void(paper = "#F5F5F5", ink = "grey20")
+```
+
+![Map of the islands from Oahu to Maui in shades of grey on pale grey
+paper. Fine dark grey lines run down the slopes of each island. A grey
+wash follows each
+coast.](ggwatercolor_files/figure-html/hachure-mono-1.png)
+
+Three settings control the look of the lines.
+
+- `separation` sets the distance between lines, in millimetres on the
+  page.
+- `min_slope` sets the gentlest slope that gets lines, in degrees.
+- `linewidth` sets the widths of the lightest and heaviest lines.
+
+Cells of the raster with missing values get no lines. Set the sea to
+`NA` to keep the lines on the land. ggwatercolor does not download
+elevation data. The elevatr and geodata packages can get elevation data
+for most places.
+
 ## Monochrome
 
 Set `monochrome = TRUE` to paint in greys. Each colour becomes the grey

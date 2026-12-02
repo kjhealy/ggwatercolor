@@ -5,12 +5,14 @@ style of watercolor paint. The first model for the package was the
 archival map, where a soft tint follows each coastline and the open sea
 stays white.
 
-The package has three parts:
+The package has four parts:
 
 - [`geom_sf_wash()`](https://kjhealy.github.io/ggwatercolor/reference/geom_sf_wash.md)
   paints a wash that fades away from the edge of each shape.
 - [`geom_sf_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_sf_watercolor.md)
   and the chart geoms fill shapes with uneven paint.
+- [`geom_hachure()`](https://kjhealy.github.io/ggwatercolor/reference/geom_hachure.md)
+  draws land relief as fine ink lines that run down each slope.
 - [`theme_paper()`](https://kjhealy.github.io/ggwatercolor/reference/theme_paper.md)
   and
   [`theme_paper_void()`](https://kjhealy.github.io/ggwatercolor/reference/theme_paper.md)
@@ -89,6 +91,46 @@ darker rim around each county. In the bottom map each region is one
 continuous area of paint. Both maps have a blue wash along the outside
 of the state.](reference/figures/README-by-1.png)
 
+## Relief
+
+[`geom_hachure()`](https://kjhealy.github.io/ggwatercolor/reference/geom_hachure.md)
+shows the shape of the land with hachures, in the manner of engraved
+maps. The layer needs a raster of elevation.
+[`hawaii_elevation()`](https://kjhealy.github.io/ggwatercolor/reference/hawaii_elevation.md)
+reads an example raster.
+
+``` r
+
+ggplot(hawaii) +
+  geom_hachure(hawaii_elevation(), seed = 1929) +
+  geom_sf_wash(seed = 1929) +
+  geom_sf(fill = NA, colour = "#7A4A2A", linewidth = 0.25) +
+  coord_sf(xlim = c(-158.4, -155.9), ylim = c(20.45, 21.8)) +
+  theme_paper_void()
+```
+
+![Map of the islands from Oahu to Maui. Fine brown lines run down the
+slopes of each island from the high ground to the coast. The lines are
+dense and dark on steep mountains and absent on level plains. A blue
+wash follows each coast.](reference/figures/README-hachure-1.png)
+
+Each map layer accepts `monochrome = TRUE`, which gives the same picture
+in grey.
+
+``` r
+
+ggplot(hawaii) +
+  geom_hachure(hawaii_elevation(), monochrome = TRUE, seed = 1929) +
+  geom_sf_wash(monochrome = TRUE, seed = 1929) +
+  geom_sf(fill = NA, colour = "grey20", linewidth = 0.25) +
+  coord_sf(xlim = c(-158.4, -155.9), ylim = c(20.45, 21.8)) +
+  theme_paper_void(paper = "#F5F5F5", ink = "grey20")
+```
+
+![Map of the islands from Oahu to Maui in shades of grey on pale grey
+paper. Fine dark grey lines run down the slopes of each island. A grey
+wash follows each coast.](reference/figures/README-hachure-mono-1.png)
+
 ## Charts
 
 The same paint works on ordinary charts.
@@ -154,6 +196,8 @@ compositing. The ragg devices and the Cairo devices support compositing.
   : Watercolor wash around simple features
 - [`geom_sf_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_sf_watercolor.md)
   : Watercolor fills for simple features
+- [`geom_hachure()`](https://kjhealy.github.io/ggwatercolor/reference/geom_hachure.md)
+  : Hachures for land relief
 - [`geom_polygon_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_polygon_watercolor.md)
   : Watercolor polygons
 - [`geom_col_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_col_watercolor.md)
@@ -176,6 +220,8 @@ compositing. The ragg devices and the Cairo devices support compositing.
 
 - [`hawaii`](https://kjhealy.github.io/ggwatercolor/reference/hawaii.md)
   : The main Hawaiian islands
+- [`hawaii_elevation()`](https://kjhealy.github.io/ggwatercolor/reference/hawaii_elevation.md)
+  : Elevation of the main Hawaiian islands
 
 # Articles
 

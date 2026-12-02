@@ -2,6 +2,12 @@
 
 ## ggwatercolor (development version)
 
+- New
+  [`geom_hachure()`](https://kjhealy.github.io/ggwatercolor/reference/geom_hachure.md)
+  shows land relief with hachures, fine ink lines that run down each
+  slope. New
+  [`hawaii_elevation()`](https://kjhealy.github.io/ggwatercolor/reference/hawaii_elevation.md)
+  reads example elevation data for it.
 - [`geom_sf_wash()`](https://kjhealy.github.io/ggwatercolor/reference/geom_sf_wash.md)
   and the watercolor fill geoms gain a `monochrome` argument.
   `monochrome = TRUE` paints in greys of the same lightness as the

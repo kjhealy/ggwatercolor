@@ -6,6 +6,8 @@
   : Watercolor wash around simple features
 - [`geom_sf_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_sf_watercolor.md)
   : Watercolor fills for simple features
+- [`geom_hachure()`](https://kjhealy.github.io/ggwatercolor/reference/geom_hachure.md)
+  : Hachures for land relief
 - [`geom_polygon_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_polygon_watercolor.md)
   : Watercolor polygons
 - [`geom_col_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_col_watercolor.md)
@@ -28,3 +30,5 @@
 
 - [`hawaii`](https://kjhealy.github.io/ggwatercolor/reference/hawaii.md)
   : The main Hawaiian islands
+- [`hawaii_elevation()`](https://kjhealy.github.io/ggwatercolor/reference/hawaii_elevation.md)
+  : Elevation of the main Hawaiian islands

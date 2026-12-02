@@ -1,0 +1,118 @@
+# Hachures for land relief
+
+`geom_hachure()` shows the shape of the land with hachures: fine ink
+lines that run down each slope, as on engraved maps. The lines are
+heavier where the ground is steeper, and level ground stays bare. The
+lines start on the highest ground and stay an even distance apart.
+
+## Usage
+
+``` r
+geom_hachure(
+  elevation,
+  colour = "#7A4A2A",
+  alpha = 0.85,
+  linewidth = c(0.12, 0.6),
+  separation = 0.5,
+  min_slope = 3,
+  steep_slope = 35,
+  smoothing = 0.4,
+  min_length = 1,
+  monochrome = FALSE,
+  seed = NULL
+)
+```
+
+## Arguments
+
+- elevation:
+
+  A single-layer `SpatRaster` of heights in metres, from the terra
+  package.
+
+- colour:
+
+  Colour of the lines.
+
+- alpha:
+
+  Opacity of the lines.
+
+- linewidth:
+
+  The widths of the lightest and heaviest lines, as a vector of two
+  numbers.
+
+- separation:
+
+  Distance between neighbouring lines, in millimetres.
+
+- min_slope:
+
+  The gentlest slope that gets lines, in degrees.
+
+- steep_slope:
+
+  The slope at which lines reach their full weight, in degrees.
+
+- smoothing:
+
+  How much to smooth the terrain before tracing, as a distance in
+  millimetres. Use 0 for no smoothing.
+
+- min_length:
+
+  The shortest line to keep, in millimetres.
+
+- monochrome:
+
+  If `TRUE`, draw in the grey of the same lightness as `colour`.
+
+- seed:
+
+  A single integer that fixes where the lines start. If `NULL`, the
+  layer chooses a seed at random when you create the layer.
+
+## Value
+
+A list holding a ggplot2 layer and a default
+[`ggplot2::coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html),
+to be added to a plot.
+
+## Details
+
+ggwatercolor traces the lines when the device draws the plot. For this
+reason, `separation`, `smoothing`, and `min_length` are lengths on the
+page in millimetres. The lines keep the same spacing at any map scale.
+
+`elevation` must hold heights in metres. Cells with missing values get
+no lines, so set the sea to `NA` to keep lines on the land. ggwatercolor
+does not download elevation data. The elevatr and geodata packages can
+get elevation data for most places.
+
+The layer extends the plot to the extent of `elevation`. To show a
+smaller area, set limits with
+[`ggplot2::coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html).
+
+The work grows with the size of the panel and shrinks as `separation`
+grows. A full-page map can take a few seconds to draw.
+
+## See also
+
+[`hawaii_elevation()`](https://kjhealy.github.io/ggwatercolor/reference/hawaii_elevation.md)
+for example data.
+
+## Examples
+
+``` r
+library(ggplot2)
+
+maui <- hawaii[hawaii$island == "Maui", ]
+elevation <- terra::crop(hawaii_elevation(), terra::vect(maui))
+
+ggplot() +
+  geom_hachure(elevation, seed = 1) +
+  geom_sf_wash(data = maui, seed = 1) +
+  geom_sf(data = maui, fill = NA) +
+  theme_paper_void()
+```

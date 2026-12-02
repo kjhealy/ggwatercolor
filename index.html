@@ -52,12 +52,14 @@
 <!-- badges: start -->
 
 <p>ggwatercolor is a ggplot2 extension that draws maps and charts in the style of watercolor paint. The first model for the package was the archival map, where a soft tint follows each coastline and the open sea stays white.</p>
-<p>The package has three parts:</p>
+<p>The package has four parts:</p>
 <ul>
 <li>
 <code><a href="reference/geom_sf_wash.html">geom_sf_wash()</a></code> paints a wash that fades away from the edge of each shape.</li>
 <li>
 <code><a href="reference/geom_sf_watercolor.html">geom_sf_watercolor()</a></code> and the chart geoms fill shapes with uneven paint.</li>
+<li>
+<code><a href="reference/geom_hachure.html">geom_hachure()</a></code> draws land relief as fine ink lines that run down each slope.</li>
 <li>
 <code><a href="reference/theme_paper.html">theme_paper()</a></code> and <code><a href="reference/theme_paper.html">theme_paper_void()</a></code> put the plot on off-white paper.</li>
 </ul>
@@ -111,10 +113,32 @@
 <p><img src="reference/figures/README-by-1.png" alt="Two maps of North Carolina counties, coloured in four regions from west to east. The top map shows separate paint for each county, with a darker rim around each county. In the bottom map each region is one continuous area of paint. Both maps have a blue wash along the outside of the state." width="100%"></p>
 </div>
 <div class="section level2">
+<h2 id="relief">Relief<a class="anchor" aria-label="anchor" href="#relief"></a>
+</h2>
+<p><code><a href="reference/geom_hachure.html">geom_hachure()</a></code> shows the shape of the land with hachures, in the manner of engraved maps. The layer needs a raster of elevation. <code><a href="reference/hawaii_elevation.html">hawaii_elevation()</a></code> reads an example raster.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hawaii</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="reference/geom_hachure.html">geom_hachure</a></span><span class="op">(</span><span class="fu"><a href="reference/hawaii_elevation.html">hawaii_elevation</a></span><span class="op">(</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">1929</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="reference/geom_sf_wash.html">geom_sf_wash</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">1929</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="cn">NA</span>, colour <span class="op">=</span> <span class="st">"#7A4A2A"</span>, linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">158.4</span>, <span class="op">-</span><span class="fl">155.9</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20.45</span>, <span class="fl">21.8</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="reference/theme_paper.html">theme_paper_void</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-hachure-1.png" alt="Map of the islands from Oahu to Maui. Fine brown lines run down the slopes of each island from the high ground to the coast. The lines are dense and dark on steep mountains and absent on level plains. A blue wash follows each coast." width="100%"></p>
+<p>Each map layer accepts <code>monochrome = TRUE</code>, which gives the same picture in grey.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hawaii</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="reference/geom_hachure.html">geom_hachure</a></span><span class="op">(</span><span class="fu"><a href="reference/hawaii_elevation.html">hawaii_elevation</a></span><span class="op">(</span><span class="op">)</span>, monochrome <span class="op">=</span> <span class="cn">TRUE</span>, seed <span class="op">=</span> <span class="fl">1929</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="reference/geom_sf_wash.html">geom_sf_wash</a></span><span class="op">(</span>monochrome <span class="op">=</span> <span class="cn">TRUE</span>, seed <span class="op">=</span> <span class="fl">1929</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="cn">NA</span>, colour <span class="op">=</span> <span class="st">"grey20"</span>, linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">158.4</span>, <span class="op">-</span><span class="fl">155.9</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20.45</span>, <span class="fl">21.8</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="reference/theme_paper.html">theme_paper_void</a></span><span class="op">(</span>paper <span class="op">=</span> <span class="st">"#F5F5F5"</span>, ink <span class="op">=</span> <span class="st">"grey20"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-hachure-mono-1.png" alt="Map of the islands from Oahu to Maui in shades of grey on pale grey paper. Fine dark grey lines run down the slopes of each island. A grey wash follows each coast." width="100%"></p>
+</div>
+<div class="section level2">
 <h2 id="charts">Charts<a class="anchor" aria-label="anchor" href="#charts"></a>
 </h2>
 <p>The same paint works on ordinary charts. <code><a href="reference/geom_col_watercolor.html">geom_col_watercolor()</a></code>, <code><a href="reference/geom_area_watercolor.html">geom_area_watercolor()</a></code>, and <code><a href="reference/geom_area_watercolor.html">geom_density_watercolor()</a></code> follow <code><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col()</a></code>, <code><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_area()</a></code>, and <code><a href="https://ggplot2.tidyverse.org/reference/geom_density.html" class="external-link">geom_density()</a></code>. <code><a href="reference/geom_polygon_watercolor.html">geom_polygon_watercolor()</a></code> paints any polygon.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">mpg</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">class</span>, fill <span class="op">=</span> <span class="va">drv</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="reference/geom_col_watercolor.html">geom_col_watercolor</a></span><span class="op">(</span>stat <span class="op">=</span> <span class="st">"count"</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#B9794F"</span>, <span class="st">"#4E9DB5"</span>, <span class="st">"#D9B25A"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -122,7 +146,7 @@
 <span>  <span class="fu"><a href="reference/theme_paper.html">theme_paper</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-columns-1.png" alt="Stacked column chart of car counts by class, with columns painted in brown, blue, and yellow watercolor for three drive types. The legend keys are small painted swatches." width="100%"></p>
 <p>Where painted areas overlap, <code>blend = "multiply"</code> darkens the overlap in the way that layers of pigment do. A lower <code>alpha</code> keeps the overlaps easy to read.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">mpg</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">hwy</span>, fill <span class="op">=</span> <span class="va">drv</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="reference/geom_area_watercolor.html">geom_density_watercolor</a></span><span class="op">(</span>blend <span class="op">=</span> <span class="st">"multiply"</span>, alpha <span class="op">=</span> <span class="fl">0.35</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#B9794F"</span>, <span class="st">"#4E9DB5"</span>, <span class="st">"#D9B25A"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
