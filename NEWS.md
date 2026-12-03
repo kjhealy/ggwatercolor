@@ -1,4 +1,4 @@
-# ggwatercolor (development version)
+# ggwatercolor 0.1.0
 
 * New `alaska` dataset holds outlines of Alaska and the nearby parts of Canada and Russia. New `alaska_elevation()` reads elevation data for the same land. They give a large area of land for examples.
 * The "Get started" article is now two articles: `vignette("maps")` for washes, fills, and relief, and `vignette("charts")` for the chart geoms.

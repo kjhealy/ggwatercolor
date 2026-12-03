@@ -1,6 +1,6 @@
 Package: ggwatercolor
 Title: Watercolor Effects for ggplot2
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R: 
     person("Kieran", "Healy", , "kjhealy@gmail.com", role = c("aut", "cre"),
            comment = c(ORCID = "https://orcid.org/0000-0001-9114-981X"))
