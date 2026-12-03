@@ -115,12 +115,28 @@ This example shows some counties on the coast of North Carolina. (We're not mask
 #| label: wash-mask
 #| fig-height: 6.4
 #| fig-alt: >
-#|   Two maps of eastern North Carolina with five coastal counties outlined
-#|   in a dark line. In the first map a blue wash runs all the way around
-#|   the five counties, across the land on their inland side. In the second
+#|   Two maps of eastern North Carolina with a group of coastal counties
+#|   outlined in a dark line. In the first map a blue wash runs all the way
+#|   around the group, across the land on its inland side. In the second
 #|   map the wash follows only the coast and the sounds.
 nc <- sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
-on_coast <- nc$NAME %in% c("Bertie", "Washington", "Tyrell", "Dare", "Hyde", "Carteret", "Pamlico", "Currituck", "Camden", "Craven", "Pasquotank", "Perquimans", "Chowan" "Beaufort")
+on_coast <- nc$NAME %in%
+  c(
+    "Bertie",
+    "Washington",
+    "Tyrrell",
+    "Dare",
+    "Hyde",
+    "Carteret",
+    "Pamlico",
+    "Currituck",
+    "Camden",
+    "Craven",
+    "Pasquotank",
+    "Perquimans",
+    "Chowan",
+    "Beaufort"
+  )
 coast <- nc[on_coast, ]
 inland <- nc[!on_coast, ]
 
