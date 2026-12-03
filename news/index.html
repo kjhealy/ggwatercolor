@@ -15,8 +15,12 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/ggwatercolor.html">Get started</a></li>
-<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/charts.html">Watercolor charts</a></li>
+    <li><a class="dropdown-item" href="../articles/maps.html">Watercolor maps</a></li>
+  </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -35,7 +39,11 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ggwatercolor-development-version">ggwatercolor (development version)<a class="anchor" aria-label="anchor" href="#ggwatercolor-development-version"></a></h2>
-<ul><li>
+<ul><li>New <code>alaska</code> dataset holds outlines of Alaska and the nearby parts of Canada and Russia. New <code><a href="../reference/alaska_elevation.html">alaska_elevation()</a></code> reads elevation data for the same land. They give a large area of land for examples.</li>
+<li>The “Get started” article is now two articles: <code><a href="../articles/maps.html">vignette("maps")</a></code> for washes, fills, and relief, and <code><a href="../articles/charts.html">vignette("charts")</a></code> for the chart geoms.</li>
+<li>
+<code><a href="../reference/geom_hachure.html">geom_hachure()</a></code> gains an <code>exaggeration</code> argument, which multiplies the heights before the slopes are measured. Maps of large areas need it to get lines. <code>exaggeration = "auto"</code> chooses the value from the land in view.</li>
+<li>
 <code><a href="../reference/geom_sf_wash.html">geom_sf_wash()</a></code> gains <code>mask</code> and <code>mask_tolerance</code> arguments. <code>mask</code> is land that must get no wash, which keeps a coastal wash off land borders.</li>
 <li>
 <code><a href="../reference/geom_hachure.html">geom_hachure()</a></code> gains a <code>mask</code> argument for land that must get no lines.</li>

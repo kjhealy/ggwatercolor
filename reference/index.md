@@ -39,3 +39,7 @@
   : The main Hawaiian islands
 - [`hawaii_elevation()`](https://kjhealy.github.io/ggwatercolor/reference/hawaii_elevation.md)
   : Elevation of the main Hawaiian islands
+- [`alaska`](https://kjhealy.github.io/ggwatercolor/reference/alaska.md)
+  : Alaska and its neighbours
+- [`alaska_elevation()`](https://kjhealy.github.io/ggwatercolor/reference/alaska_elevation.md)
+  : Elevation of Alaska and its neighbours

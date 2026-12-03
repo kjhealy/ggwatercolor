@@ -2,6 +2,20 @@
 
 ## ggwatercolor (development version)
 
+- New `alaska` dataset holds outlines of Alaska and the nearby parts of
+  Canada and Russia. New
+  [`alaska_elevation()`](https://kjhealy.github.io/ggwatercolor/reference/alaska_elevation.md)
+  reads elevation data for the same land. They give a large area of land
+  for examples.
+- The “Get started” article is now two articles:
+  [`vignette("maps")`](https://kjhealy.github.io/ggwatercolor/articles/maps.md)
+  for washes, fills, and relief, and
+  [`vignette("charts")`](https://kjhealy.github.io/ggwatercolor/articles/charts.md)
+  for the chart geoms.
+- [`geom_hachure()`](https://kjhealy.github.io/ggwatercolor/reference/geom_hachure.md)
+  gains an `exaggeration` argument, which multiplies the heights before
+  the slopes are measured. Maps of large areas need it to get lines.
+  `exaggeration = "auto"` chooses the value from the land in view.
 - [`geom_sf_wash()`](https://kjhealy.github.io/ggwatercolor/reference/geom_sf_wash.md)
   gains `mask` and `mask_tolerance` arguments. `mask` is land that must
   get no wash, which keeps a coastal wash off land borders.

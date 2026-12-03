@@ -251,10 +251,16 @@ small panel and in a large panel, and in any map projection.
   : The main Hawaiian islands
 - [`hawaii_elevation()`](https://kjhealy.github.io/ggwatercolor/reference/hawaii_elevation.md)
   : Elevation of the main Hawaiian islands
+- [`alaska`](https://kjhealy.github.io/ggwatercolor/reference/alaska.md)
+  : Alaska and its neighbours
+- [`alaska_elevation()`](https://kjhealy.github.io/ggwatercolor/reference/alaska_elevation.md)
+  : Elevation of Alaska and its neighbours
 
 # Articles
 
 ### All vignettes
 
-- [Get started with
-  ggwatercolor](https://kjhealy.github.io/ggwatercolor/articles/ggwatercolor.md):
+- [Watercolor
+  charts](https://kjhealy.github.io/ggwatercolor/articles/charts.md):
+- [Watercolor
+  maps](https://kjhealy.github.io/ggwatercolor/articles/maps.md):

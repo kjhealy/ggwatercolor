@@ -2,5 +2,7 @@
 
 ### All vignettes
 
-- [Get started with
-  ggwatercolor](https://kjhealy.github.io/ggwatercolor/articles/ggwatercolor.md):
+- [Watercolor
+  charts](https://kjhealy.github.io/ggwatercolor/articles/charts.md):
+- [Watercolor
+  maps](https://kjhealy.github.io/ggwatercolor/articles/maps.md):

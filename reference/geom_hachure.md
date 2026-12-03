@@ -16,6 +16,7 @@ geom_hachure(
   separation = 0.5,
   min_slope = 3,
   steep_slope = 35,
+  exaggeration = 1,
   light = NULL,
   light_strength = 0.6,
   mask = NULL,
@@ -57,6 +58,12 @@ geom_hachure(
 - steep_slope:
 
   The slope at which lines reach their full weight, in degrees.
+
+- exaggeration:
+
+  A number that multiplies the heights before the slopes are measured,
+  or `"auto"` to choose the number from the land in view. The default,
+  1, uses the true slopes. See the section on map scale.
 
 - light:
 
@@ -124,6 +131,20 @@ on slopes that face the light and heavier on slopes that face away.
 Mapmakers usually put the light in the north-west, `light = 315`. The
 bearing assumes that north is at the top of the map.
 
+## Map scale
+
+`min_slope` and `steep_slope` are slopes of the ground, and the layer
+measures them at the resolution of the page. On a map of a large area,
+one millimetre covers many kilometres, and slopes measured across that
+distance are gentle. With the default settings, such a map gets few
+lines.
+
+`exaggeration` corrects this. It multiplies the heights before the layer
+measures the slopes, as on a relief model. With `exaggeration = "auto"`,
+the layer chooses the value from the land in view, so that the steepest
+ground reaches `steep_slope`. A map of a large area also needs more
+`smoothing`, about 1 millimetre, to keep the lines long.
+
 ## Masks
 
 The layer draws lines on every cell of `elevation` that has a height. To
@@ -137,6 +158,8 @@ grows. A full-page map can take a few seconds to draw.
 ## See also
 
 [`hawaii_elevation()`](https://kjhealy.github.io/ggwatercolor/reference/hawaii_elevation.md)
+and
+[`alaska_elevation()`](https://kjhealy.github.io/ggwatercolor/reference/alaska_elevation.md)
 for example data.
 
 ## Examples
