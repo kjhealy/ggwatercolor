@@ -112,15 +112,16 @@ islands, every edge is a coast and the result is right. On a map of part
 of a larger land mass, the wash also follows the land borders, where
 there is no water.
 
-This example shows five counties on the coast of North Carolina. In the
-first map the wash follows the inland borders of the counties. The
-second map gives the other counties to the layer as `mask`. The layer
-paints no wash on the mask, so the wash stays on the coast.
+This example shows six counties on the coast of North Carolina. (We’re
+not masking all the coastal counties in this example.) In the first map
+the wash follows the inland borders of the counties. The second map
+gives the other counties to the layer as `mask`. The layer paints no
+wash on the mask, so the wash stays on the coast.
 
 ``` r
 
 nc <- sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
-on_coast <- nc$NAME %in% c("Dare", "Hyde", "Carteret", "Pamlico", "Beaufort")
+on_coast <- nc$NAME %in% c("Dare", "Hyde", "Carteret", "Pamlico", "Craven", "Beaufort")
 coast <- nc[on_coast, ]
 inland <- nc[!on_coast, ]
 

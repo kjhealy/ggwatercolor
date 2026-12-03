@@ -148,14 +148,15 @@ only the shapes, so it paints along every edge of them. On a map of
 islands, every edge is a coast and the result is right. On a map of part
 of a larger land mass, the wash also follows the land borders, where
 there is no water.</p>
-<p>This example shows five counties on the coast of North Carolina. In
-the first map the wash follows the inland borders of the counties. The
+<p>This example shows six counties on the coast of North Carolina.
+(We’re not masking all the coastal counties in this example.) In the
+first map the wash follows the inland borders of the counties. The
 second map gives the other counties to the layer as <code>mask</code>.
 The layer paints no wash on the mask, so the wash stays on the
 coast.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nc</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_read.html" class="external-link">st_read</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"shape/nc.shp"</span>, package <span class="op">=</span> <span class="st">"sf"</span><span class="op">)</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">on_coast</span> <span class="op">&lt;-</span> <span class="va">nc</span><span class="op">$</span><span class="va">NAME</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Dare"</span>, <span class="st">"Hyde"</span>, <span class="st">"Carteret"</span>, <span class="st">"Pamlico"</span>, <span class="st">"Beaufort"</span><span class="op">)</span></span>
+<span><span class="va">on_coast</span> <span class="op">&lt;-</span> <span class="va">nc</span><span class="op">$</span><span class="va">NAME</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Dare"</span>, <span class="st">"Hyde"</span>, <span class="st">"Carteret"</span>, <span class="st">"Pamlico"</span>, <span class="st">"Craven"</span>, <span class="st">"Beaufort"</span><span class="op">)</span></span>
 <span><span class="va">coast</span> <span class="op">&lt;-</span> <span class="va">nc</span><span class="op">[</span><span class="va">on_coast</span>, <span class="op">]</span></span>
 <span><span class="va">inland</span> <span class="op">&lt;-</span> <span class="va">nc</span><span class="op">[</span><span class="op">!</span><span class="va">on_coast</span>, <span class="op">]</span></span>
 <span></span>
