@@ -109,7 +109,7 @@ ggplot(hawaii) +
 
 A wash layer cannot tell a coast from a land border. The layer knows only the shapes, so it paints along every edge of them. On a map of islands, every edge is a coast and the result is right. On a map of part of a larger land mass, the wash also follows the land borders, where there is no water.
 
-This example shows six counties on the coast of North Carolina. (We're not masking all the coastal counties in this example.) In the first map the wash follows the inland borders of the counties. The second map gives the other counties to the layer as `mask`. The layer paints no wash on the mask, so the wash stays on the coast.
+This example shows some counties on the coast of North Carolina. (We're not masking all the coastal counties in this example.) In the first map the wash follows the inland borders of the counties. The second map gives the other counties to the layer as `mask`. The layer paints no wash on the mask, so the wash stays on the coast.
 
 ```{r}
 #| label: wash-mask
@@ -120,7 +120,7 @@ This example shows six counties on the coast of North Carolina. (We're not maski
 #|   the five counties, across the land on their inland side. In the second
 #|   map the wash follows only the coast and the sounds.
 nc <- sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
-on_coast <- nc$NAME %in% c("Dare", "Hyde", "Carteret", "Pamlico", "Craven", "Beaufort")
+on_coast <- nc$NAME %in% c("Bertie", "Washington", "Tyrell", "Dare", "Hyde", "Carteret", "Pamlico", "Currituck", "Camden", "Craven", "Pasquotank", "Perquimans", "Chowan" "Beaufort")
 coast <- nc[on_coast, ]
 inland <- nc[!on_coast, ]
 
