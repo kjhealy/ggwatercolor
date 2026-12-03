@@ -2,6 +2,10 @@
 
 ## ggwatercolor (development version)
 
+- [`geom_hachure()`](https://kjhealy.github.io/ggwatercolor/reference/geom_hachure.md)
+  gains `light` and `light_strength` arguments. `light` sets a compass
+  bearing for the light, which makes lines thinner on slopes that face
+  the light and heavier on slopes that face away.
 - New
   [`geom_line_watercolor()`](https://kjhealy.github.io/ggwatercolor/reference/geom_line_watercolor.md)
   and

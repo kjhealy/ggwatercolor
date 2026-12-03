@@ -310,6 +310,115 @@ Cells of the raster with missing values get no lines. Set the sea to
 elevation data. The elevatr and geodata packages can get elevation data
 for most places.
 
+### Illumination
+
+By default the weight of a line shows only the steepness of the ground,
+as if the light came from directly above. Set `light` to a compass
+bearing to light the land from one side. The lines become thinner on
+slopes that face the light and heavier on slopes that face away.
+Mapmakers usually put the light in the north-west, at a bearing of 315
+degrees.
+
+``` r
+
+ggplot(hawaii) +
+  geom_hachure(hawaii_elevation(), light = 315, seed = 1929) +
+  geom_sf_wash(seed = 1929) +
+  geom_sf(fill = NA, colour = "#7A4A2A", linewidth = 0.25) +
+  coord_sf(xlim = c(-158.4, -155.9), ylim = c(20.45, 21.8)) +
+  theme_paper_void()
+```
+
+![Map of the islands from Oahu to Maui with hachures lit from the
+north-west. The lines on the south and east slopes of each mountain are
+heavy and dark. The lines on the north and west slopes are thin and
+pale.](ggwatercolor_files/figure-html/hachure-light-1.png)
+
+The bearing is in degrees clockwise from north. These maps of Maui put
+the light in the north-west, the north-east, the south-east, and the
+south-west. The lines are in the same places in each map. Only their
+weights change.
+
+``` r
+
+maui <- hawaii[hawaii$island == "Maui", ]
+maui_elevation <- terra::crop(
+  hawaii_elevation(),
+  terra::vect(maui),
+  mask = TRUE
+)
+
+lit_map <- function(light, light_strength = 0.6, title = NULL) {
+  ggplot(maui) +
+    geom_hachure(
+      maui_elevation,
+      light = light,
+      light_strength = light_strength,
+      seed = 1929
+    ) +
+    geom_sf(fill = NA, colour = "#7A4A2A", linewidth = 0.25) +
+    labs(title = title) +
+    theme_paper_void(base_size = 9)
+}
+
+wrap_plots(
+  lit_map(315, title = "light = 315"),
+  lit_map(45, title = "light = 45"),
+  lit_map(225, title = "light = 225"),
+  lit_map(135, title = "light = 135"),
+  ncol = 2
+) +
+  plot_annotation(theme = theme_paper_void())
+```
+
+![Four maps of Maui with hachures, each lit from a different corner. In
+each map the heavy, dark lines are on the slopes that face away from the
+light, so the dark side of the mountains moves from map to
+map.](ggwatercolor_files/figure-html/hachure-bearings-1.png)
+
+`light_strength` sets how much the light changes the weight of the
+lines, between 0 and 1. The default is 0.6. A low value keeps most of
+the even weight of vertical light. A high value leaves only faint lines
+on the lit slopes.
+
+``` r
+
+wrap_plots(
+  lit_map(315, 0.3, title = "light_strength = 0.3"),
+  lit_map(315, 0.6, title = "light_strength = 0.6"),
+  lit_map(315, 0.9, title = "light_strength = 0.9"),
+  ncol = 1
+) +
+  plot_annotation(theme = theme_paper_void())
+```
+
+![Three maps of Maui with hachures lit from the north-west, at low,
+default, and high strength. The contrast between the pale lit slopes and
+the dark shaded slopes grows from the top map to the bottom
+map.](ggwatercolor_files/figure-html/hachure-strength-1.png)
+
+Illumination works with `monochrome = TRUE` in the same way.
+
+``` r
+
+ggplot(hawaii) +
+  geom_hachure(
+    hawaii_elevation(),
+    light = 315,
+    monochrome = TRUE,
+    seed = 1929
+  ) +
+  geom_sf_wash(monochrome = TRUE, seed = 1929) +
+  geom_sf(fill = NA, colour = "grey20", linewidth = 0.25) +
+  coord_sf(xlim = c(-158.4, -155.9), ylim = c(20.45, 21.8)) +
+  theme_paper_void(paper = "#F5F5F5", ink = "grey20")
+```
+
+![Map of the islands from Oahu to Maui in shades of grey, with hachures
+lit from the north-west. Heavy dark grey lines mark the south and east
+slopes. A grey wash follows each
+coast.](ggwatercolor_files/figure-html/hachure-light-mono-1.png)
+
 ## Monochrome
 
 Set `monochrome = TRUE` to paint in greys. Each colour becomes the grey

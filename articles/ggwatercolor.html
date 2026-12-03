@@ -321,6 +321,86 @@ lines.</li>
 <code>NA</code> to keep the lines on the land. ggwatercolor does not
 download elevation data. The elevatr and geodata packages can get
 elevation data for most places.</p>
+<div class="section level3">
+<h3 id="illumination">Illumination<a class="anchor" aria-label="anchor" href="#illumination"></a>
+</h3>
+<p>By default the weight of a line shows only the steepness of the
+ground, as if the light came from directly above. Set <code>light</code>
+to a compass bearing to light the land from one side. The lines become
+thinner on slopes that face the light and heavier on slopes that face
+away. Mapmakers usually put the light in the north-west, at a bearing of
+315 degrees.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hawaii</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/geom_hachure.html">geom_hachure</a></span><span class="op">(</span><span class="fu"><a href="../reference/hawaii_elevation.html">hawaii_elevation</a></span><span class="op">(</span><span class="op">)</span>, light <span class="op">=</span> <span class="fl">315</span>, seed <span class="op">=</span> <span class="fl">1929</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/geom_sf_wash.html">geom_sf_wash</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">1929</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="cn">NA</span>, colour <span class="op">=</span> <span class="st">"#7A4A2A"</span>, linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">158.4</span>, <span class="op">-</span><span class="fl">155.9</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20.45</span>, <span class="fl">21.8</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/theme_paper.html">theme_paper_void</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ggwatercolor_files/figure-html/hachure-light-1.png" class="r-plt" alt="Map of the islands from Oahu to Maui with hachures lit from the north-west. The lines on the south and east slopes of each mountain are heavy and dark. The lines on the north and west slopes are thin and pale." width="100%"></p>
+<p>The bearing is in degrees clockwise from north. These maps of Maui
+put the light in the north-west, the north-east, the south-east, and the
+south-west. The lines are in the same places in each map. Only their
+weights change.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">maui</span> <span class="op">&lt;-</span> <span class="va">hawaii</span><span class="op">[</span><span class="va">hawaii</span><span class="op">$</span><span class="va">island</span> <span class="op">==</span> <span class="st">"Maui"</span>, <span class="op">]</span></span>
+<span><span class="va">maui_elevation</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/crop.html" class="external-link">crop</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/hawaii_elevation.html">hawaii_elevation</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/vect.html" class="external-link">vect</a></span><span class="op">(</span><span class="va">maui</span><span class="op">)</span>,</span>
+<span>  mask <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">lit_map</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">light</span>, <span class="va">light_strength</span> <span class="op">=</span> <span class="fl">0.6</span>, <span class="va">title</span> <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">maui</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="../reference/geom_hachure.html">geom_hachure</a></span><span class="op">(</span></span>
+<span>      <span class="va">maui_elevation</span>,</span>
+<span>      light <span class="op">=</span> <span class="va">light</span>,</span>
+<span>      light_strength <span class="op">=</span> <span class="va">light_strength</span>,</span>
+<span>      seed <span class="op">=</span> <span class="fl">1929</span></span>
+<span>    <span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="cn">NA</span>, colour <span class="op">=</span> <span class="st">"#7A4A2A"</span>, linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="va">title</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="../reference/theme_paper.html">theme_paper_void</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">9</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html" class="external-link">wrap_plots</a></span><span class="op">(</span></span>
+<span>  <span class="fu">lit_map</span><span class="op">(</span><span class="fl">315</span>, title <span class="op">=</span> <span class="st">"light = 315"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">lit_map</span><span class="op">(</span><span class="fl">45</span>, title <span class="op">=</span> <span class="st">"light = 45"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">lit_map</span><span class="op">(</span><span class="fl">225</span>, title <span class="op">=</span> <span class="st">"light = 225"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">lit_map</span><span class="op">(</span><span class="fl">135</span>, title <span class="op">=</span> <span class="st">"light = 135"</span><span class="op">)</span>,</span>
+<span>  ncol <span class="op">=</span> <span class="fl">2</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_annotation.html" class="external-link">plot_annotation</a></span><span class="op">(</span>theme <span class="op">=</span> <span class="fu"><a href="../reference/theme_paper.html">theme_paper_void</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ggwatercolor_files/figure-html/hachure-bearings-1.png" class="r-plt" alt="Four maps of Maui with hachures, each lit from a different corner. In each map the heavy, dark lines are on the slopes that face away from the light, so the dark side of the mountains moves from map to map." width="100%"></p>
+<p><code>light_strength</code> sets how much the light changes the
+weight of the lines, between 0 and 1. The default is 0.6. A low value
+keeps most of the even weight of vertical light. A high value leaves
+only faint lines on the lit slopes.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html" class="external-link">wrap_plots</a></span><span class="op">(</span></span>
+<span>  <span class="fu">lit_map</span><span class="op">(</span><span class="fl">315</span>, <span class="fl">0.3</span>, title <span class="op">=</span> <span class="st">"light_strength = 0.3"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">lit_map</span><span class="op">(</span><span class="fl">315</span>, <span class="fl">0.6</span>, title <span class="op">=</span> <span class="st">"light_strength = 0.6"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">lit_map</span><span class="op">(</span><span class="fl">315</span>, <span class="fl">0.9</span>, title <span class="op">=</span> <span class="st">"light_strength = 0.9"</span><span class="op">)</span>,</span>
+<span>  ncol <span class="op">=</span> <span class="fl">1</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_annotation.html" class="external-link">plot_annotation</a></span><span class="op">(</span>theme <span class="op">=</span> <span class="fu"><a href="../reference/theme_paper.html">theme_paper_void</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ggwatercolor_files/figure-html/hachure-strength-1.png" class="r-plt" alt="Three maps of Maui with hachures lit from the north-west, at low, default, and high strength. The contrast between the pale lit slopes and the dark shaded slopes grows from the top map to the bottom map." width="100%"></p>
+<p>Illumination works with <code>monochrome = TRUE</code> in the same
+way.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hawaii</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/geom_hachure.html">geom_hachure</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/hawaii_elevation.html">hawaii_elevation</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    light <span class="op">=</span> <span class="fl">315</span>,</span>
+<span>    monochrome <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>    seed <span class="op">=</span> <span class="fl">1929</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/geom_sf_wash.html">geom_sf_wash</a></span><span class="op">(</span>monochrome <span class="op">=</span> <span class="cn">TRUE</span>, seed <span class="op">=</span> <span class="fl">1929</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="cn">NA</span>, colour <span class="op">=</span> <span class="st">"grey20"</span>, linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">158.4</span>, <span class="op">-</span><span class="fl">155.9</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20.45</span>, <span class="fl">21.8</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/theme_paper.html">theme_paper_void</a></span><span class="op">(</span>paper <span class="op">=</span> <span class="st">"#F5F5F5"</span>, ink <span class="op">=</span> <span class="st">"grey20"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ggwatercolor_files/figure-html/hachure-light-mono-1.png" class="r-plt" alt="Map of the islands from Oahu to Maui in shades of grey, with hachures lit from the north-west. Heavy dark grey lines mark the south and east slopes. A grey wash follows each coast." width="100%"></p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="monochrome">Monochrome<a class="anchor" aria-label="anchor" href="#monochrome"></a>
@@ -331,7 +411,7 @@ all the fill geoms accept this argument. Give the argument to each layer
 that you want in grey.</p>
 <p>This example paints only a wash along each coast. The land stays bare
 paper.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hawaii</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_sf_wash.html">geom_sf_wash</a></span><span class="op">(</span>monochrome <span class="op">=</span> <span class="cn">TRUE</span>, seed <span class="op">=</span> <span class="fl">1929</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="cn">NA</span>, colour <span class="op">=</span> <span class="st">"grey20"</span>, linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
@@ -352,7 +432,7 @@ paper, which is useful for maps.</p>
 yellow. You can also give any colour.</p>
 <p>The paper is flat by default. Set <code>texture</code> to give the
 paper a fine tooth.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">mpg</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">displ</span>, <span class="va">hwy</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Displacement (litres)"</span>, y <span class="op">=</span> <span class="st">"Highway miles per gallon"</span><span class="op">)</span> <span class="op">+</span></span>
