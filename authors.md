@@ -11,12 +11,12 @@ Source:
 [`DESCRIPTION`](https://github.com/kjhealy/ggwatercolor/blob/main/DESCRIPTION)
 
 Healy K (2026). *ggwatercolor: Watercolor Effects for ggplot2*. R
-package version 0.0.0.9000, <https://github.com/kjhealy/ggwatercolor>.
+package version 0.1.0, <https://github.com/kjhealy/ggwatercolor>.
 
     @Manual{,
       title = {ggwatercolor: Watercolor Effects for ggplot2},
       author = {Kieran Healy},
       year = {2026},
-      note = {R package version 0.0.0.9000},
+      note = {R package version 0.1.0},
       url = {https://github.com/kjhealy/ggwatercolor},
     }

@@ -1,6 +1,6 @@
 # Changelog
 
-## ggwatercolor (development version)
+## ggwatercolor 0.1.0
 
 - New `alaska` dataset holds outlines of Alaska and the nearby parts of
   Canada and Russia. New
