@@ -1,5 +1,6 @@
 # ggwatercolor (development version)
 
+* `geom_hachure()` gains `light` and `light_strength` arguments. `light` sets a compass bearing for the light, which makes lines thinner on slopes that face the light and heavier on slopes that face away.
 * New `geom_line_watercolor()` and `geom_path_watercolor()` paint each line as a brush stroke whose width changes along the line.
 * New `geom_point_watercolor()` draws points as small discs of paint. New `geom_smooth_watercolor()` paints the confidence band of a smooth as a wash and the fitted line as a brush stroke.
 * New `geom_hachure()` shows land relief with hachures, fine ink lines that run down each slope. New `hawaii_elevation()` reads example elevation data for it.

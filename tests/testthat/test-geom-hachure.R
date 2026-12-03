@@ -46,6 +46,16 @@ test_that("geom_hachure() fixes a seed and sorts the line widths", {
   expect_equal(relief$linewidth, c(0.2, 0.8))
 })
 
+test_that("geom_hachure() has no light by default and passes one on", {
+  plain <- geom_hachure(small_cone())[[1]]$geom_params$relief
+  lit <- geom_hachure(small_cone(), light = 315, light_strength = 0.4)[[1]]
+  lit <- lit$geom_params$relief
+
+  expect_null(plain$light)
+  expect_equal(lit$light, 315)
+  expect_equal(lit$light_strength, 0.4)
+})
+
 test_that("geom_hachure() validates its arguments", {
   no_crs <- small_cone()
   terra::crs(no_crs) <- ""
@@ -57,6 +67,8 @@ test_that("geom_hachure() validates its arguments", {
     geom_hachure(small_cone(), linewidth = 1)
     geom_hachure(small_cone(), separation = 0)
     geom_hachure(small_cone(), monochrome = "yes")
+    geom_hachure(small_cone(), light = "north")
+    geom_hachure(small_cone(), light = 315, light_strength = 2)
   })
 })
 

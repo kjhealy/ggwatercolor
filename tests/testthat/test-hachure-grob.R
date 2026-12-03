@@ -101,6 +101,37 @@ test_that("a monochrome hachure grob draws in grey", {
   expect_equal(strokes$gp$col, ggplot2::alpha(to_grey("#7A4A2A"), 0.85))
 })
 
+test_that("a lit hachure grob draws heavier lines away from the light", {
+  withr::local_pdf(NULL)
+  grid::pushViewport(grid::viewport(
+    width = grid::unit(60, "mm"),
+    height = grid::unit(60, "mm")
+  ))
+  lit_grob <- function(...) {
+    hachure_grob(
+      terra::wrap(cone_raster()),
+      crs = sf::st_crs(32604),
+      x_range = c(0, 4e4),
+      y_range = c(0, 4e4),
+      settings = hachure_settings(...)
+    )
+  }
+
+  plain <- grid::makeContent(lit_grob())$children[[1]]
+  lit <- grid::makeContent(lit_grob(light = 315, light_strength = 0.6))
+  strokes <- lit$children[[1]]
+  run_x <- as.numeric(strokes$x1) - as.numeric(strokes$x0)
+  run_y <- as.numeric(strokes$y1) - as.numeric(strokes$y0)
+  south_east <- run_x > 0 & run_y < 0
+  north_west <- run_x < 0 & run_y > 0
+
+  # The light changes the weight of the lines and not their positions.
+  expect_equal(strokes$x0, plain$x0)
+  expect_gt(mean(strokes$gp$lwd[south_east]), mean(plain$gp$lwd[south_east]))
+  expect_lt(mean(strokes$gp$lwd[north_west]), mean(plain$gp$lwd[north_west]))
+  expect_gte(min(strokes$gp$lwd), 0.06 * ggplot2::.pt)
+})
+
 test_that("a hachure grob over level ground draws nothing", {
   withr::local_pdf(NULL)
   grid::pushViewport(grid::viewport(

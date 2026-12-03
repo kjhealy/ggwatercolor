@@ -270,6 +270,108 @@ Three settings control the look of the lines.
 
 Cells of the raster with missing values get no lines. Set the sea to `NA` to keep the lines on the land. ggwatercolor does not download elevation data. The elevatr and geodata packages can get elevation data for most places.
 
+### Illumination
+
+By default the weight of a line shows only the steepness of the ground, as if the light came from directly above. Set `light` to a compass bearing to light the land from one side. The lines become thinner on slopes that face the light and heavier on slopes that face away. Mapmakers usually put the light in the north-west, at a bearing of 315 degrees.
+
+```{r}
+#| label: hachure-light
+#| fig-height: 4.2
+#| fig-alt: >
+#|   Map of the islands from Oahu to Maui with hachures lit from the
+#|   north-west. The lines on the south and east slopes of each mountain are
+#|   heavy and dark. The lines on the north and west slopes are thin and
+#|   pale.
+ggplot(hawaii) +
+  geom_hachure(hawaii_elevation(), light = 315, seed = 1929) +
+  geom_sf_wash(seed = 1929) +
+  geom_sf(fill = NA, colour = "#7A4A2A", linewidth = 0.25) +
+  coord_sf(xlim = c(-158.4, -155.9), ylim = c(20.45, 21.8)) +
+  theme_paper_void()
+```
+
+The bearing is in degrees clockwise from north. These maps of Maui put the light in the north-west, the north-east, the south-east, and the south-west. The lines are in the same places in each map. Only their weights change.
+
+```{r}
+#| label: hachure-bearings
+#| fig-width: 10
+#| fig-height: 7.4
+#| fig-alt: >
+#|   Four maps of Maui with hachures, each lit from a different corner. In
+#|   each map the heavy, dark lines are on the slopes that face away from
+#|   the light, so the dark side of the mountains moves from map to map.
+maui <- hawaii[hawaii$island == "Maui", ]
+maui_elevation <- terra::crop(
+  hawaii_elevation(),
+  terra::vect(maui),
+  mask = TRUE
+)
+
+lit_map <- function(light, light_strength = 0.6, title = NULL) {
+  ggplot(maui) +
+    geom_hachure(
+      maui_elevation,
+      light = light,
+      light_strength = light_strength,
+      seed = 1929
+    ) +
+    geom_sf(fill = NA, colour = "#7A4A2A", linewidth = 0.25) +
+    labs(title = title) +
+    theme_paper_void(base_size = 9)
+}
+
+wrap_plots(
+  lit_map(315, title = "light = 315"),
+  lit_map(45, title = "light = 45"),
+  lit_map(225, title = "light = 225"),
+  lit_map(135, title = "light = 135"),
+  ncol = 2
+) +
+  plot_annotation(theme = theme_paper_void())
+```
+
+`light_strength` sets how much the light changes the weight of the lines, between 0 and 1. The default is 0.6. A low value keeps most of the even weight of vertical light. A high value leaves only faint lines on the lit slopes.
+
+```{r}
+#| label: hachure-strength
+#| fig-width: 6
+#| fig-height: 12.6
+#| fig-alt: >
+#|   Three maps of Maui with hachures lit from the north-west, at low,
+#|   default, and high strength. The contrast between the pale lit slopes
+#|   and the dark shaded slopes grows from the top map to the bottom map.
+wrap_plots(
+  lit_map(315, 0.3, title = "light_strength = 0.3"),
+  lit_map(315, 0.6, title = "light_strength = 0.6"),
+  lit_map(315, 0.9, title = "light_strength = 0.9"),
+  ncol = 1
+) +
+  plot_annotation(theme = theme_paper_void())
+```
+
+Illumination works with `monochrome = TRUE` in the same way.
+
+```{r}
+#| label: hachure-light-mono
+#| fig-height: 4.2
+#| dev.args: !expr list(background = "#F5F5F5")
+#| fig-alt: >
+#|   Map of the islands from Oahu to Maui in shades of grey, with hachures
+#|   lit from the north-west. Heavy dark grey lines mark the south and east
+#|   slopes. A grey wash follows each coast.
+ggplot(hawaii) +
+  geom_hachure(
+    hawaii_elevation(),
+    light = 315,
+    monochrome = TRUE,
+    seed = 1929
+  ) +
+  geom_sf_wash(monochrome = TRUE, seed = 1929) +
+  geom_sf(fill = NA, colour = "grey20", linewidth = 0.25) +
+  coord_sf(xlim = c(-158.4, -155.9), ylim = c(20.45, 21.8)) +
+  theme_paper_void(paper = "#F5F5F5", ink = "grey20")
+```
+
 ## Monochrome
 
 Set `monochrome = TRUE` to paint in greys. Each colour becomes the grey of the same lightness. `geom_sf_wash()` and all the fill geoms accept this argument. Give the argument to each layer that you want in grey.

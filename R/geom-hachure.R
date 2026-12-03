@@ -18,6 +18,14 @@
 #' The layer extends the plot to the extent of `elevation`. To show a
 #' smaller area, set limits with [ggplot2::coord_sf()].
 #'
+#' @section Illumination:
+#' By default the weight of a line depends only on the steepness of the
+#' ground, as if the light came from directly above. Set `light` to a compass
+#' bearing to light the land from that side. Lines are then thinner on slopes
+#' that face the light and heavier on slopes that face away. Mapmakers
+#' usually put the light in the north-west, `light = 315`. The bearing
+#' assumes that north is at the top of the map.
+#'
 #' The work grows with the size of the panel and shrinks as `separation`
 #' grows. A full-page map can take a few seconds to draw.
 #'
@@ -31,6 +39,12 @@
 #' @param min_slope The gentlest slope that gets lines, in degrees.
 #' @param steep_slope The slope at which lines reach their full weight, in
 #'   degrees.
+#' @param light The compass bearing that the light comes from, in degrees
+#'   clockwise from north: 0 is north, 90 is east, and 315 is north-west. If
+#'   `NULL`, the default, the light comes from above and the direction of a
+#'   slope has no effect. See the section on illumination.
+#' @param light_strength How much the light changes the weight of the lines,
+#'   between 0 (no change) and 1. Only used when `light` is set.
 #' @param smoothing How much to smooth the terrain before tracing, as a
 #'   distance in millimetres. Use 0 for no smoothing.
 #' @param min_length The shortest line to keep, in millimetres.
@@ -54,6 +68,13 @@
 #'   geom_sf_wash(data = maui, seed = 1) +
 #'   geom_sf(data = maui, fill = NA) +
 #'   theme_paper_void()
+#'
+#' # Light the land from the north-west
+#' ggplot() +
+#'   geom_hachure(elevation, light = 315, seed = 1) +
+#'   geom_sf_wash(data = maui, seed = 1) +
+#'   geom_sf(data = maui, fill = NA) +
+#'   theme_paper_void()
 geom_hachure <- function(
   elevation,
   colour = "#7A4A2A",
@@ -62,6 +83,8 @@ geom_hachure <- function(
   separation = 0.5,
   min_slope = 3,
   steep_slope = 35,
+  light = NULL,
+  light_strength = 0.6,
   smoothing = 0.4,
   min_length = 1,
   monochrome = FALSE,
@@ -94,6 +117,10 @@ geom_hachure <- function(
   check_number(separation, min = 0, exclusive = TRUE)
   check_number(min_slope, min = 0, max = 90)
   check_number(steep_slope, min = 0, max = 90, exclusive = TRUE)
+  if (!is.null(light)) {
+    check_number(light)
+  }
+  check_number(light_strength, min = 0, max = 1)
   check_number(smoothing, min = 0)
   check_number(min_length, min = 0)
   check_bool(monochrome)
@@ -110,6 +137,8 @@ geom_hachure <- function(
     separation = separation,
     min_slope = min_slope,
     steep_slope = steep_slope,
+    light = light,
+    light_strength = light_strength,
     smoothing = smoothing,
     min_length = min_length,
     monochrome = monochrome,

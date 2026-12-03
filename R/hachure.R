@@ -178,6 +178,30 @@ slope_field <- function(z, cell_size) {
   list(slope = slope, dx = dx, dy = dy)
 }
 
+#' How much the light changes the weight of each line segment
+#'
+#' A segment runs down its slope. The weight falls where the slope faces the
+#' light and rises where the slope faces away.
+#'
+#' @param lines A data frame of line segments from `hachure_lines()`.
+#' @param bearing The compass bearing that the light comes from, in degrees
+#'   clockwise from the top of the grid.
+#' @param strength The largest proportional change in weight.
+#'
+#' @returns A numeric vector with one multiplier per segment, between
+#'   `1 - strength` and `1 + strength`.
+#' @noRd
+light_weight <- function(lines, bearing, strength) {
+  run_x <- lines$xend - lines$x
+  run_y <- lines$yend - lines$y
+  angle <- bearing * pi / 180
+  facing <- (run_x * sin(angle) + run_y * cos(angle)) /
+    sqrt(run_x^2 + run_y^2)
+  facing[!is.finite(facing)] <- 0
+
+  1 - strength * facing
+}
+
 #' Starting points for hachure lines
 #'
 #' One point in each block of `separation` cells, at a random place in the

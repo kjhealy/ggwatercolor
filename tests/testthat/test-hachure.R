@@ -86,6 +86,27 @@ test_that("hachure_lines() keeps off missing cells", {
   expect_true(all(lines$x >= 20))
 })
 
+test_that("light_weight() lightens slopes that face the light", {
+  # Segments that run down to the north, east, south, and west.
+  lines <- data.frame(
+    x = 0,
+    y = 0,
+    xend = c(0, 1, 0, -1),
+    yend = c(1, 0, -1, 0)
+  )
+
+  expect_equal(light_weight(lines, 0, 0.6), c(0.4, 1, 1.6, 1))
+  expect_equal(light_weight(lines, 90, 0.5), c(1, 0.5, 1, 1.5))
+  expect_equal(light_weight(lines, 450, 0.5), light_weight(lines, 90, 0.5))
+  expect_equal(light_weight(lines, 315, 0), rep(1, 4))
+})
+
+test_that("light_weight() leaves segments of no length alone", {
+  lines <- data.frame(x = 1, y = 1, xend = 1, yend = 1)
+
+  expect_equal(light_weight(lines, 315, 0.6), 1)
+})
+
 test_that("smooth_matrix() blurs, keeps the mean, and keeps missing cells", {
   spike <- matrix(0, nrow = 21, ncol = 21)
   spike[11, 11] <- 100

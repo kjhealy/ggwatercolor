@@ -31,4 +31,14 @@
     Condition
       Error in `geom_hachure()`:
       ! `monochrome` must be `TRUE` or `FALSE`, not a string.
+    Code
+      geom_hachure(small_cone(), light = "north")
+    Condition
+      Error in `geom_hachure()`:
+      ! `light` must be a single number, not a string.
+    Code
+      geom_hachure(small_cone(), light = 315, light_strength = 2)
+    Condition
+      Error in `geom_hachure()`:
+      ! `light_strength` must be between 0 and 1, not 2.
 

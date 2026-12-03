@@ -57,6 +57,13 @@ makeContent.hachure_grob <- function(x) {
   to_npc <- 1 / rev(dim(heights))
   weight <- settings$linewidth[[1]] +
     diff(settings$linewidth) * pmin(lines$slope / settings$steep_slope, 1)
+  if (!is.null(settings$light)) {
+    # Lines on lit slopes stay visible at half the lightest width.
+    weight <- pmax(
+      weight * light_weight(lines, settings$light, settings$light_strength),
+      settings$linewidth[[1]] / 2
+    )
+  }
 
   strokes <- grid::segmentsGrob(
     x0 = lines$x * to_npc[[1]],

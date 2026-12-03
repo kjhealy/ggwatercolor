@@ -13,6 +13,8 @@ geom_hachure(
   separation = 0.5,
   min_slope = 3,
   steep_slope = 35,
+  light = NULL,
+  light_strength = 0.6,
   smoothing = 0.4,
   min_length = 1,
   monochrome = FALSE,
@@ -36,6 +38,14 @@ vector of two numbers.}
 
 \item{steep_slope}{The slope at which lines reach their full weight, in
 degrees.}
+
+\item{light}{The compass bearing that the light comes from, in degrees
+clockwise from north: 0 is north, 90 is east, and 315 is north-west. If
+\code{NULL}, the default, the light comes from above and the direction of a
+slope has no effect. See the section on illumination.}
+
+\item{light_strength}{How much the light changes the weight of the lines,
+between 0 (no change) and 1. Only used when \code{light} is set.}
 
 \item{smoothing}{How much to smooth the terrain before tracing, as a
 distance in millimetres. Use 0 for no smoothing.}
@@ -70,10 +80,20 @@ elevation data for most places.
 
 The layer extends the plot to the extent of \code{elevation}. To show a
 smaller area, set limits with \code{\link[ggplot2:coord_sf]{ggplot2::coord_sf()}}.
+}
+\section{Illumination}{
+
+By default the weight of a line depends only on the steepness of the
+ground, as if the light came from directly above. Set \code{light} to a compass
+bearing to light the land from that side. Lines are then thinner on slopes
+that face the light and heavier on slopes that face away. Mapmakers
+usually put the light in the north-west, \code{light = 315}. The bearing
+assumes that north is at the top of the map.
 
 The work grows with the size of the panel and shrinks as \code{separation}
 grows. A full-page map can take a few seconds to draw.
 }
+
 \examples{
 \dontshow{if (rlang::is_installed("sf")) withAutoprint(\{ # examplesIf}
 library(ggplot2)
@@ -83,6 +103,13 @@ elevation <- terra::crop(hawaii_elevation(), terra::vect(maui))
 
 ggplot() +
   geom_hachure(elevation, seed = 1) +
+  geom_sf_wash(data = maui, seed = 1) +
+  geom_sf(data = maui, fill = NA) +
+  theme_paper_void()
+
+# Light the land from the north-west
+ggplot() +
+  geom_hachure(elevation, light = 315, seed = 1) +
   geom_sf_wash(data = maui, seed = 1) +
   geom_sf(data = maui, fill = NA) +
   theme_paper_void()
