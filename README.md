@@ -103,6 +103,21 @@ ggplot(hawaii) +
 
 <img src="man/figures/README-hachure-1.png" alt="Map of the islands from Oahu to Maui. Fine brown lines run down the slopes of each island from the high ground to the coast. The lines are dense and dark on steep mountains and absent on level plains. A blue wash follows each coast." width="100%" />
 
+Set `light` to a compass bearing to light the land from one side. The
+lines become thinner on slopes that face the light and heavier on slopes
+that face away. This map puts the light in the north-west.
+
+``` r
+ggplot(hawaii) +
+  geom_hachure(hawaii_elevation(), light = 315, seed = 1929) +
+  geom_sf_wash(seed = 1929) +
+  geom_sf(fill = NA, colour = "#7A4A2A", linewidth = 0.25) +
+  coord_sf(xlim = c(-158.4, -155.9), ylim = c(20.45, 21.8)) +
+  theme_paper_void()
+```
+
+<img src="man/figures/README-hachure-light-1.png" alt="Map of the islands from Oahu to Maui with hachures lit from the north-west. The lines on the south and east slopes of each mountain are heavy and dark. The lines on the north and west slopes are thin and pale. A blue wash follows each coast." width="100%" />
+
 Each map layer accepts `monochrome = TRUE`, which gives the same picture
 in grey.
 
