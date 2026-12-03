@@ -1,4 +1,4 @@
-# ggwatercolor
+# ggwatercolor ![ggwatercolor hex logo](reference/figures/ggwatercolor.png)
 
 ggwatercolor is a ggplot2 extension that draws maps and charts in the
 style of watercolor paint. The first model for the package was the
