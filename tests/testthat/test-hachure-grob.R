@@ -132,6 +132,51 @@ test_that("a lit hachure grob draws heavier lines away from the light", {
   expect_gte(min(strokes$gp$lwd), 0.06 * ggplot2::.pt)
 })
 
+test_that("mask_heights() removes the heights under a mask", {
+  heights <- matrix(1, nrow = 4, ncol = 6)
+  right_half <- sf::st_sfc(sf::st_polygon(list(rbind(
+    c(0.5, 0),
+    c(1, 0),
+    c(1, 1),
+    c(0.5, 1),
+    c(0.5, 0)
+  ))))
+
+  masked <- mask_heights(heights, right_half)
+
+  expect_identical(mask_heights(heights, NULL), heights)
+  expect_true(all(is.na(masked[, 4:6])))
+  expect_true(all(masked[, 1:3] == 1))
+})
+
+test_that("a hachure grob draws no lines under its mask", {
+  withr::local_pdf(NULL)
+  grid::pushViewport(grid::viewport(
+    width = grid::unit(60, "mm"),
+    height = grid::unit(60, "mm")
+  ))
+  right_half <- sf::st_sfc(sf::st_polygon(list(rbind(
+    c(0.5, 0),
+    c(1, 0),
+    c(1, 1),
+    c(0.5, 1),
+    c(0.5, 0)
+  ))))
+  grob <- hachure_grob(
+    terra::wrap(cone_raster()),
+    crs = sf::st_crs(32604),
+    x_range = c(0, 4e4),
+    y_range = c(0, 4e4),
+    settings = hachure_settings(),
+    mask = right_half
+  )
+
+  strokes <- grid::makeContent(grob)$children[[1]]
+
+  expect_gt(length(strokes$x0), 50)
+  expect_lte(max(as.numeric(strokes$x1)), 0.52)
+})
+
 test_that("a hachure grob over level ground draws nothing", {
   withr::local_pdf(NULL)
   grid::pushViewport(grid::viewport(

@@ -33,4 +33,14 @@
     Condition
       Error in `geom_sf_wash()`:
       ! `seed` must be a single number, not a string.
+    Code
+      geom_sf_wash(mask = "land")
+    Condition
+      Error in `geom_sf_wash()`:
+      ! `mask` must be an <sf> or <sfc> object, not a string.
+    Code
+      geom_sf_wash(mask_tolerance = -1)
+    Condition
+      Error in `geom_sf_wash()`:
+      ! `mask_tolerance` must be at least 0, not -1.
 

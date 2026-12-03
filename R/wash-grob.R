@@ -7,12 +7,15 @@
 #' @param fill,alpha Colour and peak opacity of the wash for each shape.
 #' @param settings A list of wash settings, with lengths in millimetres. See
 #'   `geom_sf_wash()`.
+#' @param mask An `sfc` of land that gets no wash, in the npc coordinates of
+#'   the viewport, or `NULL`.
 #'
 #' @returns A gTree of class `wash_grob`.
 #' @noRd
-wash_grob <- function(geometry, fill, alpha, settings) {
+wash_grob <- function(geometry, fill, alpha, settings, mask = NULL) {
   grid::gTree(
     geometry = sf::st_set_crs(geometry, NA),
+    mask = mask,
     fill = fill,
     alpha = alpha,
     settings = settings,
@@ -39,12 +42,17 @@ makeContent.wash_grob <- function(x) {
     in_wash <- x$fill == washes$fill[[i]] & x$alpha == washes$alpha[[i]]
     rasterise_shapes(shapes[in_wash], frame)
   })
+  dry <- dry_cells(x$mask, panel_mm, frame, settings$mask_tolerance)
   blocked <- Reduce(`|`, masks)
+  if (!is.null(dry)) {
+    blocked <- blocked | dry
+  }
 
   rasters <- lapply(seq_along(masks), \(i) {
     shape_wash_alpha(
       masks[[i]],
       blocked = blocked,
+      dry = dry,
       direction = settings$direction,
       width = settings$width / frame$cell,
       alpha = washes$alpha[[i]],
@@ -60,6 +68,49 @@ makeContent.wash_grob <- function(x) {
   })
 
   grid::setChildren(x, do.call(grid::gList, rasters))
+}
+
+#' Rasterise a mask of dry land onto a wash frame
+#'
+#' The mask grows by `tolerance` on every side. This closes narrow gaps
+#' between the mask and the shapes that get the wash.
+#'
+#' @param mask An `sfc` in the npc coordinates of the panel, or `NULL`.
+#' @param panel_mm Width and height of the panel, in millimetres.
+#' @param frame A frame from `wash_frame()`.
+#' @param tolerance Distance to grow the mask, in millimetres.
+#'
+#' @returns A logical matrix that is `TRUE` on dry land, or `NULL` if there
+#'   is no mask.
+#' @noRd
+dry_cells <- function(mask, panel_mm, frame, tolerance = 0) {
+  if (is.null(mask) || length(mask) == 0) {
+    return(NULL)
+  }
+  dry <- rasterise_shapes(mask * diag(panel_mm), frame)
+  if (tolerance > 0 && any(dry)) {
+    dry <- distance_field(dry) <= tolerance / frame$cell
+  }
+  dry
+}
+
+#' Put a mask into the npc coordinates of a panel
+#'
+#' @param mask An `sfc` with a coordinate reference system, or `NULL`.
+#' @param coord,panel_params The coord of the plot and the parameters of the
+#'   panel.
+#'
+#' @returns An `sfc` with no coordinate reference system, or `NULL`.
+#' @noRd
+panel_mask <- function(mask, coord, panel_params) {
+  if (is.null(mask)) {
+    return(NULL)
+  }
+  shapes <- data.frame(id = seq_along(mask))
+  shapes$geometry <- sf::st_transform(mask, panel_params$crs)
+  shapes <- coord$transform(shapes, panel_params)
+  shapes <- shapes$geometry[!sf::st_is_empty(shapes$geometry)]
+  sf::st_set_crs(shapes, NA)
 }
 
 #' Lay out the grid of cells that a wash is computed on

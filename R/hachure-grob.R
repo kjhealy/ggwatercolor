@@ -8,12 +8,22 @@
 #' @param x_range,y_range The limits of the panel, in the units of `crs`.
 #' @param settings A list of hachure settings, with lengths in millimetres.
 #'   See `geom_hachure()`.
+#' @param mask An `sfc` of areas that get no lines, in the npc coordinates of
+#'   the viewport, or `NULL`.
 #'
 #' @returns A gTree of class `hachure_grob`.
 #' @noRd
-hachure_grob <- function(elevation, crs, x_range, y_range, settings) {
+hachure_grob <- function(
+  elevation,
+  crs,
+  x_range,
+  y_range,
+  settings,
+  mask = NULL
+) {
   grid::gTree(
     elevation = elevation,
+    mask = mask,
     crs = crs,
     x_range = x_range,
     y_range = y_range,
@@ -39,6 +49,7 @@ makeContent.hachure_grob <- function(x) {
     y_range = x$y_range,
     dims = pmax(2, ceiling(rev(panel_mm) / cell))
   ) |>
+    mask_heights(x$mask) |>
     smooth_matrix(settings$smoothing / cell)
 
   lines <- hachure_lines(
@@ -81,6 +92,30 @@ makeContent.hachure_grob <- function(x) {
     )
   )
   grid::setChildren(x, grid::gList(strokes))
+}
+
+#' Remove the heights under a mask
+#'
+#' @param heights A numeric matrix of heights that covers the panel. The
+#'   first row is the top.
+#' @param mask An `sfc` in the npc coordinates of the panel, or `NULL`.
+#'
+#' @returns `heights`, with missing values in the cells that the mask covers.
+#' @noRd
+mask_heights <- function(heights, mask) {
+  if (is.null(mask) || length(mask) == 0) {
+    return(heights)
+  }
+  frame <- list(
+    dims = dim(heights),
+    xmin = 0,
+    xmax = ncol(heights),
+    ymin = 0,
+    ymax = nrow(heights)
+  )
+  covered <- rasterise_shapes(mask * diag(rev(dim(heights))), frame)
+  heights[covered] <- NA
+  heights
 }
 
 #' Resample an elevation raster onto a grid that covers the panel

@@ -157,3 +157,43 @@ test_that("a monochrome wash grob paints in grey", {
   expect_true(all(channels["red", ] == channels["green", ]))
   expect_true(all(channels["green", ] == channels["blue", ]))
 })
+
+test_that("dry_cells() rasterises a mask and grows it by the tolerance", {
+  frame <- wash_frame(c(60, 40), pad = 0, dpi = 25.4)
+  mask <- sf::st_sfc(square(0.5, 1, 0, 1))
+
+  exact <- dry_cells(mask, c(60, 40), frame, tolerance = 0)
+  grown <- dry_cells(mask, c(60, 40), frame, tolerance = 5)
+
+  expect_null(dry_cells(NULL, c(60, 40), frame))
+  expect_null(dry_cells(sf::st_sfc(), c(60, 40), frame))
+  expect_equal(dim(exact), frame$dims)
+  expect_equal(which(exact[1, ]), 31:60)
+  expect_equal(which(grown[1, ]), 26:60)
+})
+
+test_that("a wash grob paints no wash on its mask", {
+  local_panel()
+  shape <- sf::st_sfc(square(0.3, 0.5, 0.3, 0.7))
+  mask <- sf::st_sfc(square(0.5, 0.9, 0, 1))
+  masked_grob <- function(mask) {
+    wash_grob(
+      shape,
+      fill = "#4E9DB5",
+      alpha = 0.75,
+      settings = wash_settings(mask_tolerance = 0),
+      mask = mask
+    )
+  }
+  frame <- wash_frame(c(60, 40), pad = 4, dpi = 72)
+  dry <- rasterise_shapes(mask * diag(c(60, 40)), frame)
+
+  plain <- grid::makeContent(masked_grob(NULL))$children[[1]]
+  masked <- grid::makeContent(masked_grob(mask))$children[[1]]
+  plain_opacity <- substr(as.matrix(plain$raster), 8, 9)
+  masked_opacity <- substr(as.matrix(masked$raster), 8, 9)
+
+  expect_false(all(plain_opacity[dry] == "00"))
+  expect_true(all(masked_opacity[dry] == "00"))
+  expect_equal(masked_opacity[!dry], plain_opacity[!dry])
+})

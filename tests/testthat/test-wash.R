@@ -111,3 +111,33 @@ test_that("shape_wash_alpha() keeps an outward wash off blocked cells", {
   expect_true(all(alpha[neighbour] == 0))
   expect_gt(alpha[7, 15], 0)
 })
+
+test_that("shape_wash_alpha() keeps an inward wash off edges shared with dry land", {
+  mask <- matrix(FALSE, nrow = 20, ncol = 40)
+  mask[6:14, 10:19] <- TRUE
+  dry <- matrix(FALSE, nrow = 20, ncol = 40)
+  dry[1:20, 20:40] <- TRUE
+
+  plain <- shape_wash_alpha(
+    mask,
+    direction = "in",
+    width = 3,
+    roughness = 0,
+    granulation = 0
+  )
+  masked <- shape_wash_alpha(
+    mask,
+    dry = dry,
+    direction = "in",
+    width = 3,
+    roughness = 0,
+    granulation = 0
+  )
+
+  # Column 19 is on the edge shared with the dry land. Column 10 is on the
+  # open edge.
+  expect_gt(plain[10, 19], 0)
+  expect_equal(masked[10, 19], 0)
+  expect_equal(masked[10, 10], plain[10, 10])
+  expect_true(all(masked[!mask] == 0))
+})

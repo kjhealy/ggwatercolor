@@ -56,6 +56,28 @@ test_that("geom_hachure() has no light by default and passes one on", {
   expect_equal(lit$light_strength, 0.4)
 })
 
+test_that("geom_hachure() passes a mask to the grob", {
+  east <- sf::st_sfc(
+    sf::st_polygon(list(rbind(
+      c(1e4, 0),
+      c(2e4, 0),
+      c(2e4, 2e4),
+      c(1e4, 2e4),
+      c(1e4, 0)
+    ))),
+    crs = 32604
+  )
+  p <- ggplot2::ggplot() + geom_hachure(small_cone(), mask = east, seed = 1)
+
+  grob <- ggplot2::layer_grob(p)[[1]]
+  limits <- sf::st_bbox(grob$mask)
+
+  expect_null(grob$settings$mask)
+  expect_true(is.na(sf::st_crs(grob$mask)))
+  expect_equal(limits[["xmin"]], 0.5, tolerance = 0.05)
+  expect_gt(limits[["xmax"]], 0.9)
+})
+
 test_that("geom_hachure() validates its arguments", {
   no_crs <- small_cone()
   terra::crs(no_crs) <- ""
@@ -68,6 +90,7 @@ test_that("geom_hachure() validates its arguments", {
     geom_hachure(small_cone(), separation = 0)
     geom_hachure(small_cone(), monochrome = "yes")
     geom_hachure(small_cone(), light = "north")
+    geom_hachure(small_cone(), mask = "land")
     geom_hachure(small_cone(), light = 315, light_strength = 2)
   })
 })

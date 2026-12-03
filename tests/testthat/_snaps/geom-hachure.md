@@ -37,6 +37,11 @@
       Error in `geom_hachure()`:
       ! `light` must be a single number, not a string.
     Code
+      geom_hachure(small_cone(), mask = "land")
+    Condition
+      Error in `geom_hachure()`:
+      ! `mask` must be an <sf> or <sfc> object, not a string.
+    Code
       geom_hachure(small_cone(), light = 315, light_strength = 2)
     Condition
       Error in `geom_hachure()`:

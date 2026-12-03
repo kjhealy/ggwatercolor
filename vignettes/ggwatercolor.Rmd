@@ -105,6 +105,49 @@ ggplot(hawaii) +
   theme(legend.position = "none")
 ```
 
+## Coasts and land borders
+
+A wash layer cannot tell a coast from a land border. The layer knows only the shapes, so it paints along every edge of them. On a map of islands, every edge is a coast and the result is right. On a map of part of a larger land mass, the wash also follows the land borders, where there is no water.
+
+This example shows five counties on the coast of North Carolina. In the first map the wash follows the inland borders of the counties. The second map gives the other counties to the layer as `mask`. The layer paints no wash on the mask, so the wash stays on the coast.
+
+```{r}
+#| label: wash-mask
+#| fig-height: 6.4
+#| fig-alt: >
+#|   Two maps of eastern North Carolina with five coastal counties outlined
+#|   in a dark line. In the first map a blue wash runs all the way around
+#|   the five counties, across the land on their inland side. In the second
+#|   map the wash follows only the coast and the sounds.
+nc <- sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
+on_coast <- nc$NAME %in% c("Dare", "Hyde", "Carteret", "Pamlico", "Beaufort")
+coast <- nc[on_coast, ]
+inland <- nc[!on_coast, ]
+
+coast_map <- function(title, ...) {
+  ggplot() +
+    geom_sf_wash(data = coast, seed = 1, ...) +
+    geom_sf(data = inland, fill = NA, colour = "grey70", linewidth = 0.2) +
+    geom_sf(data = coast, fill = NA, colour = "#5E4A36", linewidth = 0.3) +
+    coord_sf(xlim = c(-78.5, -75.4), ylim = c(34.5, 36.3)) +
+    labs(title = title) +
+    theme_paper_void(base_size = 9)
+}
+
+wrap_plots(
+  coast_map("No mask"),
+  coast_map("mask = inland", mask = inland),
+  ncol = 1
+) +
+  plot_annotation(theme = theme_paper_void())
+```
+
+The mask is an `sf` object of polygons. It does not change the limits of the plot, and the layer does not draw it.
+
+Borders from different sources seldom match exactly. A mask from a different source than the shapes can leave narrow gaps between them. Wash shows in the gaps. For this reason the layer grows the mask by `mask_tolerance` on every side before it uses the mask. The default is 0.5 millimetres on the page. Set `mask_tolerance = 0` if the borders match exactly, as they do in this example.
+
+There is a second way to keep the wash on the coast. The layer treats shapes that share a `fill` as one shape. Give the layer all the land in view. The borders between the pieces of land then get no wash, and every coast in view gets one. Use this when the map must tint every coast. Use `mask` when the map must tint the coast of some shapes only.
+
 ## Fill settings
 
 Four settings control the look of a fill.
@@ -269,6 +312,29 @@ Three settings control the look of the lines.
 - `linewidth` sets the widths of the lightest and heaviest lines.
 
 Cells of the raster with missing values get no lines. Set the sea to `NA` to keep the lines on the land. ggwatercolor does not download elevation data. The elevatr and geodata packages can get elevation data for most places.
+
+### Masks
+
+`geom_hachure()` also has a `mask` argument. The layer draws no lines on the land under the mask. Use it to show the relief of some land only. For example, a map of Alaska can mask Canada and Russia. This map shows the relief of Maui only. The other islands are the mask.
+
+```{r}
+#| label: hachure-mask
+#| fig-height: 4.2
+#| fig-alt: >
+#|   Map of the islands from Oahu to Maui. Fine brown lines run down the
+#|   slopes of Maui. The other islands have outlines and a blue wash along
+#|   the coast, but no lines.
+ggplot(hawaii) +
+  geom_hachure(
+    hawaii_elevation(),
+    mask = hawaii[hawaii$island != "Maui", ],
+    seed = 1929
+  ) +
+  geom_sf_wash(seed = 1929) +
+  geom_sf(fill = NA, colour = "#7A4A2A", linewidth = 0.25) +
+  coord_sf(xlim = c(-158.4, -155.9), ylim = c(20.45, 21.8)) +
+  theme_paper_void()
+```
 
 ### Illumination
 

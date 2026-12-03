@@ -1,5 +1,7 @@
 # ggwatercolor (development version)
 
+* `geom_sf_wash()` gains `mask` and `mask_tolerance` arguments. `mask` is land that must get no wash, which keeps a coastal wash off land borders.
+* `geom_hachure()` gains a `mask` argument for land that must get no lines.
 * `geom_hachure()` gains `light` and `light_strength` arguments. `light` sets a compass bearing for the light, which makes lines thinner on slopes that face the light and heavier on slopes that face away.
 * New `geom_line_watercolor()` and `geom_path_watercolor()` paint each line as a brush stroke whose width changes along the line.
 * New `geom_point_watercolor()` draws points as small discs of paint. New `geom_smooth_watercolor()` paints the confidence band of a smooth as a wash and the fitted line as a brush stroke.

@@ -64,6 +64,9 @@ wash_alpha <- function(
 #' @param mask A logical matrix that is `TRUE` inside the shape.
 #' @param blocked A logical matrix that is `TRUE` where an outward wash must
 #'   not be painted. Defaults to the shape itself.
+#' @param dry A logical matrix that is `TRUE` on land outside the shape, or
+#'   `NULL`. An inward wash is not painted along an edge that the shape
+#'   shares with this land.
 #' @param direction Paint the wash outside the shape (`"out"`), inside it
 #'   (`"in"`), or on both sides of its edge (`"both"`).
 #' @param ... Arguments passed on to `wash_alpha()`.
@@ -74,17 +77,19 @@ wash_alpha <- function(
 shape_wash_alpha <- function(
   mask,
   blocked = mask,
+  dry = NULL,
   direction = c("out", "in", "both"),
   ...
 ) {
   direction <- rlang::arg_match(direction)
+  land <- if (is.null(dry)) mask else mask | dry
   switch(
     direction,
     out = outer_wash_alpha(mask, blocked, ...),
-    `in` = inner_wash_alpha(mask, ...),
+    `in` = inner_wash_alpha(mask, land, ...),
     both = pmax(
       outer_wash_alpha(mask, blocked, ...),
-      inner_wash_alpha(mask, ...)
+      inner_wash_alpha(mask, land, ...)
     )
   )
 }
@@ -95,8 +100,9 @@ outer_wash_alpha <- function(mask, blocked, ...) {
   alpha
 }
 
-inner_wash_alpha <- function(mask, ...) {
-  alpha <- wash_alpha(distance_field(!mask), ...)
+# The wash fades with the distance from the nearest cell that is not land.
+inner_wash_alpha <- function(mask, land, ...) {
+  alpha <- wash_alpha(distance_field(!land), ...)
   alpha[!mask] <- 0
   alpha
 }

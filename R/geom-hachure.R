@@ -26,6 +26,12 @@
 #' usually put the light in the north-west, `light = 315`. The bearing
 #' assumes that north is at the top of the map.
 #'
+#' @section Masks:
+#' The layer draws lines on every cell of `elevation` that has a height. To
+#' show the relief of some land only, give the other land as `mask`. The
+#' cells under the mask get no lines. For example, a map of Alaska can mask
+#' Canada and Russia. The mask does not change the limits of the plot.
+#'
 #' The work grows with the size of the panel and shrinks as `separation`
 #' grows. A full-page map can take a few seconds to draw.
 #'
@@ -45,6 +51,9 @@
 #'   slope has no effect. See the section on illumination.
 #' @param light_strength How much the light changes the weight of the lines,
 #'   between 0 (no change) and 1. Only used when `light` is set.
+#' @param mask An `sf` or `sfc` object of polygons that must get no lines. If
+#'   `NULL`, the default, every cell with a height can get lines. See the
+#'   section on masks.
 #' @param smoothing How much to smooth the terrain before tracing, as a
 #'   distance in millimetres. Use 0 for no smoothing.
 #' @param min_length The shortest line to keep, in millimetres.
@@ -75,6 +84,16 @@
 #'   geom_sf_wash(data = maui, seed = 1) +
 #'   geom_sf(data = maui, fill = NA) +
 #'   theme_paper_void()
+#'
+#' # Show the relief of one island only. The other islands are the mask.
+#' ggplot(hawaii) +
+#'   geom_hachure(
+#'     hawaii_elevation(),
+#'     mask = hawaii[hawaii$island != "Hawaii", ],
+#'     seed = 1
+#'   ) +
+#'   geom_sf(fill = NA) +
+#'   theme_paper_void()
 geom_hachure <- function(
   elevation,
   colour = "#7A4A2A",
@@ -85,6 +104,7 @@ geom_hachure <- function(
   steep_slope = 35,
   light = NULL,
   light_strength = 0.6,
+  mask = NULL,
   smoothing = 0.4,
   min_length = 1,
   monochrome = FALSE,
@@ -121,6 +141,7 @@ geom_hachure <- function(
     check_number(light)
   }
   check_number(light_strength, min = 0, max = 1)
+  mask <- check_mask(mask)
   check_number(smoothing, min = 0)
   check_number(min_length, min = 0)
   check_bool(monochrome)
@@ -139,6 +160,7 @@ geom_hachure <- function(
     steep_slope = steep_slope,
     light = light,
     light_strength = light_strength,
+    mask = mask,
     smoothing = smoothing,
     min_length = min_length,
     monochrome = monochrome,
@@ -182,12 +204,14 @@ GeomHachure <- ggplot2::ggproto(
 
     settings <- relief
     settings$elevation <- NULL
+    settings$mask <- NULL
     hachure_grob(
       elevation = relief$elevation,
       crs = panel_params$crs,
       x_range = panel_params$x_range,
       y_range = panel_params$y_range,
-      settings = settings
+      settings = settings,
+      mask = panel_mask(relief$mask, coord, panel_params)
     )
   }
 )

@@ -44,6 +44,39 @@ describe_range <- function(min, max, exclusive) {
   paste(lower, min)
 }
 
+# Checks a mask and returns its geometry, or `NULL` if there is no mask.
+check_mask <- function(
+  mask,
+  arg = rlang::caller_arg(mask),
+  call = rlang::caller_env()
+) {
+  if (is.null(mask)) {
+    return(NULL)
+  }
+  if (!inherits(mask, c("sf", "sfc"))) {
+    cli::cli_abort(
+      "{.arg {arg}} must be an {.cls sf} or {.cls sfc} object, not
+      {.obj_type_friendly {mask}}.",
+      call = call
+    )
+  }
+  mask <- sf::st_geometry(mask)
+  if (is.na(sf::st_crs(mask))) {
+    cli::cli_abort(
+      "{.arg {arg}} must have a coordinate reference system.",
+      call = call
+    )
+  }
+  areas <- sf::st_dimension(mask) == 2
+  if (!all(areas, na.rm = TRUE)) {
+    cli::cli_abort(
+      "{.arg {arg}} must hold only polygons.",
+      call = call
+    )
+  }
+  mask
+}
+
 check_bool <- function(
   x,
   arg = rlang::caller_arg(x),

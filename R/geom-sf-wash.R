@@ -21,6 +21,23 @@
 #' resolution and gives a warning. The `ggwatercolor.max_cells` option sets
 #' the limit, which is 25 million cells by default.
 #'
+#' @section Coasts and land borders:
+#' The layer cannot tell a coast from a land border, so it paints along
+#' every edge of a shape. There are two ways to keep the wash on the coast.
+#'
+#' * To tint every coast, give the layer all the land in view, with one
+#'   `fill`. The borders between the pieces of land then receive no wash.
+#' * To tint the coast of some shapes only, give the other land as `mask`.
+#'   The wash is not painted on the mask. With `direction = "in"` or
+#'   `"both"`, the inside of a shape also gets no wash along an edge that it
+#'   shares with the mask.
+#'
+#' Borders from different sources seldom match exactly, and wash can show
+#' in the narrow gaps between a shape and the mask. For this reason the mask
+#' grows by `mask_tolerance` on every side before it is used. Use
+#' `mask_tolerance = 0` when the borders match exactly. The mask does not
+#' change the limits of the plot.
+#'
 #' @section Aesthetics:
 #' `geom_sf_wash()` understands the following aesthetics:
 #'
@@ -33,6 +50,11 @@
 #' @param width Nominal reach of the wash, in millimetres.
 #' @param direction Where to paint the wash: `"out"` for outside the shapes,
 #'   `"in"` for inside them, or `"both"`.
+#' @param mask An `sf` or `sfc` object of polygons that must get no wash,
+#'   such as the land next to the shapes. If `NULL`, the default, the wash
+#'   is painted along every edge. See the section on coasts and land borders.
+#' @param mask_tolerance Distance to grow the mask on every side, in
+#'   millimetres. This closes narrow gaps between the mask and the shapes.
 #' @param monochrome If `TRUE`, paint in greys instead of colours. Each colour
 #'   becomes the grey of the same lightness, so mapped fills keep their
 #'   order from light to dark.
@@ -68,6 +90,16 @@
 #'   geom_sf(data = coast, fill = NA) +
 #'   theme_void()
 #'
+#' # Keep the wash on the coast of some counties. The other counties are
+#' # the mask.
+#' sounds <- nc$NAME %in% c("Dare", "Hyde", "Carteret", "Pamlico", "Beaufort")
+#'
+#' ggplot() +
+#'   geom_sf_wash(data = nc[sounds, ], mask = nc[!sounds, ], seed = 1) +
+#'   geom_sf(data = nc, fill = NA, colour = "grey70") +
+#'   geom_sf(data = nc[sounds, ], fill = NA) +
+#'   theme_void()
+#'
 #' # Tint the inside of each shape instead
 #' ggplot(nc[1:12, ]) +
 #'   geom_sf_wash(aes(fill = NAME), direction = "in", width = 2, seed = 1) +
@@ -82,6 +114,8 @@ geom_sf_wash <- function(
   ...,
   width = 4,
   direction = c("out", "in", "both"),
+  mask = NULL,
+  mask_tolerance = 0.5,
   monochrome = FALSE,
   fade = 1.6,
   roughness = 0.6,
@@ -95,6 +129,8 @@ geom_sf_wash <- function(
   inherit.aes = TRUE
 ) {
   direction <- rlang::arg_match(direction)
+  mask <- check_mask(mask)
+  check_number(mask_tolerance, min = 0)
   check_bool(monochrome)
   check_number(width, min = 0, exclusive = TRUE)
   check_number(fade, min = 0, exclusive = TRUE)
@@ -120,6 +156,8 @@ geom_sf_wash <- function(
       params = rlang::list2(
         width = width,
         direction = direction,
+        mask = mask,
+        mask_tolerance = mask_tolerance,
         monochrome = monochrome,
         fade = fade,
         roughness = roughness,
@@ -154,6 +192,8 @@ GeomSfWash <- ggplot2::ggproto(
     coord,
     width = 4,
     direction = "out",
+    mask = NULL,
+    mask_tolerance = 0.5,
     monochrome = FALSE,
     fade = 1.6,
     roughness = 0.6,
@@ -179,9 +219,11 @@ GeomSfWash <- ggplot2::ggproto(
       geometry = data$geometry,
       fill = data$fill,
       alpha = data$alpha,
+      mask = panel_mask(mask, coord, panel_params),
       settings = list(
         width = width,
         direction = direction,
+        mask_tolerance = mask_tolerance,
         monochrome = monochrome,
         fade = fade,
         roughness = roughness,

@@ -13,6 +13,8 @@ geom_sf_wash(
   ...,
   width = 4,
   direction = c("out", "in", "both"),
+  mask = NULL,
+  mask_tolerance = 0.5,
   monochrome = FALSE,
   fade = 1.6,
   roughness = 0.6,
@@ -106,6 +108,13 @@ lists which parameters it can accept.
 \item{direction}{Where to paint the wash: \code{"out"} for outside the shapes,
 \code{"in"} for inside them, or \code{"both"}.}
 
+\item{mask}{An \code{sf} or \code{sfc} object of polygons that must get no wash,
+such as the land next to the shapes. If \code{NULL}, the default, the wash
+is painted along every edge. See the section on coasts and land borders.}
+
+\item{mask_tolerance}{Distance to grow the mask on every side, in
+millimetres. This closes narrow gaps between the mask and the shapes.}
+
 \item{monochrome}{If \code{TRUE}, paint in greys instead of colours. Each colour
 becomes the grey of the same lightness, so mapped fills keep their
 order from light to dark.}
@@ -169,6 +178,26 @@ it to draw faster. For a very large panel, ggwatercolor lowers the
 resolution and gives a warning. The \code{ggwatercolor.max_cells} option sets
 the limit, which is 25 million cells by default.
 }
+\section{Coasts and land borders}{
+
+The layer cannot tell a coast from a land border, so it paints along
+every edge of a shape. There are two ways to keep the wash on the coast.
+\itemize{
+\item To tint every coast, give the layer all the land in view, with one
+\code{fill}. The borders between the pieces of land then receive no wash.
+\item To tint the coast of some shapes only, give the other land as \code{mask}.
+The wash is not painted on the mask. With \code{direction = "in"} or
+\code{"both"}, the inside of a shape also gets no wash along an edge that it
+shares with the mask.
+}
+
+Borders from different sources seldom match exactly, and wash can show
+in the narrow gaps between a shape and the mask. For this reason the mask
+grows by \code{mask_tolerance} on every side before it is used. Use
+\code{mask_tolerance = 0} when the borders match exactly. The mask does not
+change the limits of the plot.
+}
+
 \section{Aesthetics}{
 
 \code{geom_sf_wash()} understands the following aesthetics:
@@ -196,6 +225,16 @@ ggplot() +
 ggplot() +
   geom_sf_wash(data = coast, monochrome = TRUE, seed = 1) +
   geom_sf(data = coast, fill = NA) +
+  theme_void()
+
+# Keep the wash on the coast of some counties. The other counties are
+# the mask.
+sounds <- nc$NAME \%in\% c("Dare", "Hyde", "Carteret", "Pamlico", "Beaufort")
+
+ggplot() +
+  geom_sf_wash(data = nc[sounds, ], mask = nc[!sounds, ], seed = 1) +
+  geom_sf(data = nc, fill = NA, colour = "grey70") +
+  geom_sf(data = nc[sounds, ], fill = NA) +
   theme_void()
 
 # Tint the inside of each shape instead
