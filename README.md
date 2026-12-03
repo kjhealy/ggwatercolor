@@ -1,7 +1,7 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# ggwatercolor
+# ggwatercolor <img src="man/figures/ggwatercolor.png" align="right" height="139" alt="ggwatercolor hex logo" />
 
 <!-- badges: start -->
 
