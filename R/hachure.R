@@ -178,6 +178,31 @@ slope_field <- function(z, cell_size) {
   list(slope = slope, dx = dx, dy = dy)
 }
 
+#' Choose a vertical exaggeration from the slopes of a surface
+#'
+#' The exaggeration brings the slope at the `prob` quantile of the surface
+#' to `steep_slope`, so that the steepest ground gets the heaviest lines.
+#'
+#' @param z A numeric matrix of heights. The first row is the top.
+#' @param cell_size Width of a cell, in the units of `z`.
+#' @param steep_slope The slope that the steep ground must reach, in degrees.
+#' @param prob The quantile of the slopes that counts as steep ground.
+#'
+#' @returns A single positive number. It is 1 if the surface has no slopes.
+#' @noRd
+auto_exaggeration <- function(z, cell_size, steep_slope, prob = 0.995) {
+  slope <- slope_field(z, cell_size)$slope
+  slope <- slope[!is.na(slope)]
+  if (length(slope) == 0) {
+    return(1)
+  }
+  steep <- stats::quantile(tan(slope * pi / 180), prob, names = FALSE)
+  if (steep <= 0) {
+    return(1)
+  }
+  tan(steep_slope * pi / 180) / steep
+}
+
 #' How much the light changes the weight of each line segment
 #'
 #' A segment runs down its slope. The weight falls where the slope faces the

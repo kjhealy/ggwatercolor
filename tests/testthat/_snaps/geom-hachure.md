@@ -42,6 +42,16 @@
       Error in `geom_hachure()`:
       ! `mask` must be an <sf> or <sfc> object, not a string.
     Code
+      geom_hachure(small_cone(), exaggeration = "lots")
+    Condition
+      Error in `geom_hachure()`:
+      ! `exaggeration` must be a single number or "auto", not a string.
+    Code
+      geom_hachure(small_cone(), exaggeration = 0)
+    Condition
+      Error in `geom_hachure()`:
+      ! `exaggeration` must be greater than 0, not 0.
+    Code
       geom_hachure(small_cone(), light = 315, light_strength = 2)
     Condition
       Error in `geom_hachure()`:

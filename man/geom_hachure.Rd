@@ -13,6 +13,7 @@ geom_hachure(
   separation = 0.5,
   min_slope = 3,
   steep_slope = 35,
+  exaggeration = 1,
   light = NULL,
   light_strength = 0.6,
   mask = NULL,
@@ -39,6 +40,11 @@ vector of two numbers.}
 
 \item{steep_slope}{The slope at which lines reach their full weight, in
 degrees.}
+
+\item{exaggeration}{A number that multiplies the heights before the
+slopes are measured, or \code{"auto"} to choose the number from the land in
+view. The default, 1, uses the true slopes. See the section on map
+scale.}
 
 \item{light}{The compass bearing that the light comes from, in degrees
 clockwise from north: 0 is north, 90 is east, and 315 is north-west. If
@@ -96,6 +102,21 @@ usually put the light in the north-west, \code{light = 315}. The bearing
 assumes that north is at the top of the map.
 }
 
+\section{Map scale}{
+
+\code{min_slope} and \code{steep_slope} are slopes of the ground, and the layer
+measures them at the resolution of the page. On a map of a large area,
+one millimetre covers many kilometres, and slopes measured across that
+distance are gentle. With the default settings, such a map gets few
+lines.
+
+\code{exaggeration} corrects this. It multiplies the heights before the layer
+measures the slopes, as on a relief model. With \code{exaggeration = "auto"},
+the layer chooses the value from the land in view, so that the steepest
+ground reaches \code{steep_slope}. A map of a large area also needs more
+\code{smoothing}, about 1 millimetre, to keep the lines long.
+}
+
 \section{Masks}{
 
 The layer draws lines on every cell of \code{elevation} that has a height. To
@@ -139,5 +160,5 @@ ggplot(hawaii) +
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[=hawaii_elevation]{hawaii_elevation()}} for example data.
+\code{\link[=hawaii_elevation]{hawaii_elevation()}} and \code{\link[=alaska_elevation]{alaska_elevation()}} for example data.
 }

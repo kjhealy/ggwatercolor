@@ -26,6 +26,19 @@
 #' usually put the light in the north-west, `light = 315`. The bearing
 #' assumes that north is at the top of the map.
 #'
+#' @section Map scale:
+#' `min_slope` and `steep_slope` are slopes of the ground, and the layer
+#' measures them at the resolution of the page. On a map of a large area,
+#' one millimetre covers many kilometres, and slopes measured across that
+#' distance are gentle. With the default settings, such a map gets few
+#' lines.
+#'
+#' `exaggeration` corrects this. It multiplies the heights before the layer
+#' measures the slopes, as on a relief model. With `exaggeration = "auto"`,
+#' the layer chooses the value from the land in view, so that the steepest
+#' ground reaches `steep_slope`. A map of a large area also needs more
+#' `smoothing`, about 1 millimetre, to keep the lines long.
+#'
 #' @section Masks:
 #' The layer draws lines on every cell of `elevation` that has a height. To
 #' show the relief of some land only, give the other land as `mask`. The
@@ -45,6 +58,10 @@
 #' @param min_slope The gentlest slope that gets lines, in degrees.
 #' @param steep_slope The slope at which lines reach their full weight, in
 #'   degrees.
+#' @param exaggeration A number that multiplies the heights before the
+#'   slopes are measured, or `"auto"` to choose the number from the land in
+#'   view. The default, 1, uses the true slopes. See the section on map
+#'   scale.
 #' @param light The compass bearing that the light comes from, in degrees
 #'   clockwise from north: 0 is north, 90 is east, and 315 is north-west. If
 #'   `NULL`, the default, the light comes from above and the direction of a
@@ -64,7 +81,7 @@
 #'
 #' @returns A list holding a ggplot2 layer and a default [ggplot2::coord_sf()],
 #'   to be added to a plot.
-#' @seealso [hawaii_elevation()] for example data.
+#' @seealso [hawaii_elevation()] and [alaska_elevation()] for example data.
 #' @export
 #' @examplesIf rlang::is_installed("sf")
 #' library(ggplot2)
@@ -102,6 +119,7 @@ geom_hachure <- function(
   separation = 0.5,
   min_slope = 3,
   steep_slope = 35,
+  exaggeration = 1,
   light = NULL,
   light_strength = 0.6,
   mask = NULL,
@@ -137,6 +155,15 @@ geom_hachure <- function(
   check_number(separation, min = 0, exclusive = TRUE)
   check_number(min_slope, min = 0, max = 90)
   check_number(steep_slope, min = 0, max = 90, exclusive = TRUE)
+  if (!identical(exaggeration, "auto")) {
+    if (!rlang::is_bare_numeric(exaggeration, n = 1) || is.na(exaggeration)) {
+      cli::cli_abort(
+        "{.arg exaggeration} must be a single number or {.val auto}, not
+        {.obj_type_friendly {exaggeration}}."
+      )
+    }
+    check_number(exaggeration, min = 0, exclusive = TRUE)
+  }
   if (!is.null(light)) {
     check_number(light)
   }
@@ -158,6 +185,7 @@ geom_hachure <- function(
     separation = separation,
     min_slope = min_slope,
     steep_slope = steep_slope,
+    exaggeration = exaggeration,
     light = light,
     light_strength = light_strength,
     mask = mask,

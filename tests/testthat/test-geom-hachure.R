@@ -56,6 +56,16 @@ test_that("geom_hachure() has no light by default and passes one on", {
   expect_equal(lit$light_strength, 0.4)
 })
 
+test_that("geom_hachure() passes the exaggeration to the grob", {
+  relief <- function(...) {
+    geom_hachure(small_cone(), ...)[[1]]$geom_params$relief
+  }
+
+  expect_equal(relief()$exaggeration, 1)
+  expect_equal(relief(exaggeration = 8)$exaggeration, 8)
+  expect_equal(relief(exaggeration = "auto")$exaggeration, "auto")
+})
+
 test_that("geom_hachure() passes a mask to the grob", {
   east <- sf::st_sfc(
     sf::st_polygon(list(rbind(
@@ -91,6 +101,8 @@ test_that("geom_hachure() validates its arguments", {
     geom_hachure(small_cone(), monochrome = "yes")
     geom_hachure(small_cone(), light = "north")
     geom_hachure(small_cone(), mask = "land")
+    geom_hachure(small_cone(), exaggeration = "lots")
+    geom_hachure(small_cone(), exaggeration = 0)
     geom_hachure(small_cone(), light = 315, light_strength = 2)
   })
 })

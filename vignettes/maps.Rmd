@@ -1,8 +1,8 @@
 ---
-title: "Get started with ggwatercolor"
+title: "Watercolor maps"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Get started with ggwatercolor}
+  %\VignetteIndexEntry{Watercolor maps}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -21,7 +21,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-ggwatercolor draws ggplot2 maps and charts in the style of watercolor paint. This article shows the layers in the package and the settings that change how the paint looks.
+ggwatercolor draws ggplot2 maps in the style of watercolor paint. This article shows the map layers in the package and the settings that change how they look. For ordinary charts, see `vignette("charts")`.
 
 ```{r}
 #| label: setup
@@ -197,90 +197,6 @@ fill_map("Flat", pooling = 0, rim = 0, wobble = 0, granulation = 0) +
 
 By default, `geom_sf_watercolor()` paints each feature separately. Use `by = "fill"` to paint all features of one colour as a single area. See the README for a comparison.
 
-## Charts
-
-Four geoms bring the same fills to ordinary charts.
-
-| Watercolor geom | ggplot2 geom |
-|---|---|
-| `geom_col_watercolor()` | `geom_col()` |
-| `geom_area_watercolor()` | `geom_area()` |
-| `geom_density_watercolor()` | `geom_density()` |
-| `geom_polygon_watercolor()` | `geom_polygon()` |
-
-These geoms accept the same paint settings as `geom_sf_watercolor()`.
-
-```{r}
-#| label: area
-#| fig-alt: >
-#|   Area chart of the number of unemployed people in the United States from
-#|   1967 to 2015, painted in mottled brown watercolor with an uneven edge.
-ggplot(economics, aes(date, unemploy / 1000)) +
-  geom_area_watercolor(seed = 1) +
-  labs(x = NULL, y = "Unemployed (millions)") +
-  theme_paper()
-```
-
-`geom_col_watercolor()` uses the values in the data as the heights of the columns. Use `stat = "count"` to count the rows in each group.
-
-## Points and smooths
-
-`geom_point_watercolor()` draws each point as a small disc of paint. `geom_smooth_watercolor()` paints the confidence band of a smooth as a pale wash, and the fitted line as a brush stroke. These two geoms use the `colour` aesthetic for the colour of the paint, as `geom_point()` and `geom_smooth()` do.
-
-```{r}
-#| label: points
-#| fig-alt: >
-#|   Scatterplot of engine displacement against highway fuel economy. The
-#|   points are small discs of brown, blue, and yellow paint for three drive
-#|   types. A painted line with a pale band shows a straight-line fit for
-#|   each drive type.
-ggplot(mpg, aes(displ, hwy, colour = drv)) +
-  geom_point_watercolor(alpha = 0.3, size = 2.5, seed = 1) +
-  geom_smooth_watercolor(method = "lm", formula = y ~ x, seed = 2) +
-  scale_colour_manual(values = c("#B9794F", "#4E9DB5", "#D9B25A")) +
-  labs(x = "Displacement (litres)", y = "Highway miles per gallon", colour = "Drive") +
-  theme_paper()
-```
-
-The layer paints each point separately, which takes about a hundredth of a second for each point. For thousands of points, use `by = "fill"` to paint all points of one colour together.
-
-## Lines
-
-`geom_line_watercolor()` and `geom_path_watercolor()` paint each line as one stroke of a brush. The stroke gets wider and narrower along the line, and narrows at each end. `linewidth` sets the typical width in millimetres.
-
-```{r}
-#| label: lines
-#| fig-alt: >
-#|   Line chart of the number of unemployed people in the United States from
-#|   1967 to 2015. The line is a blue brush stroke that gets wider and
-#|   narrower along its length.
-ggplot(economics, aes(date, unemploy / 1000)) +
-  geom_line_watercolor(linewidth = 1.6, seed = 1) +
-  labs(x = NULL, y = "Unemployed (millions)") +
-  theme_paper()
-```
-
-Two more settings change the paint along the line. `pigment_variation` makes the paint thicker and thinner, as when a brush runs low on paint. `dry_brush` breaks the thin passages into fine streaks. Both settings are 0 by default. Use them with care on a chart. The changes are random, so a pale passage does not reflect the data.
-
-## Blending
-
-When painted areas in one layer overlap, later paint covers earlier paint. Set `blend = "multiply"` to darken the overlap instead, in the way that layers of pigment do. A lower `alpha` keeps the overlaps easy to read.
-
-```{r}
-#| label: blend
-#| fig-alt: >
-#|   Three overlapping density curves of highway fuel economy, painted in
-#|   brown, blue, and yellow watercolor. The paint is darker where the curves
-#|   overlap.
-ggplot(mpg, aes(hwy, fill = drv)) +
-  geom_density_watercolor(blend = "multiply", alpha = 0.35, seed = 2) +
-  scale_fill_manual(values = c("#B9794F", "#4E9DB5", "#D9B25A")) +
-  labs(x = "Highway miles per gallon", y = "Density", fill = "Drive") +
-  theme_paper()
-```
-
-`blend` applies inside one layer. To blend a layer with the layers below it, use the ggblend package.
-
 ## Relief
 
 `geom_hachure()` shows the shape of the land with hachures. Hachures are fine ink lines that run down each slope, as on engraved maps. The lines are heavier where the ground is steeper. Level ground stays bare.
@@ -329,26 +245,72 @@ Three settings control the look of the lines.
 
 Cells of the raster with missing values get no lines. Set the sea to `NA` to keep the lines on the land. ggwatercolor does not download elevation data. The elevatr and geodata packages can get elevation data for most places.
 
+### Map scale
+
+`min_slope` and `steep_slope` are slopes of the ground. The layer measures them at the resolution of the page. On a map of a large area, one millimetre on the page covers many kilometres, and slopes measured across that distance are gentle. With the default settings, such a map gets few lines.
+
+`exaggeration` solves this problem. It multiplies the heights before the layer measures the slopes, as on a relief model. Give a number, or use `"auto"`. With `"auto"`, the layer chooses the number from the land in view, so that the steepest ground gets the heaviest lines. A map of a large area also needs more `smoothing`, about 1 millimetre. This keeps the lines long.
+
+The `alaska` dataset holds outlines of Alaska and the nearby parts of Canada and Russia. `alaska_elevation()` reads the elevation of the same land. These maps use the Alaska Albers projection. The first map uses the default settings and is almost bare. The second map uses `"auto"` and more smoothing.
+
+```{r}
+#| label: hachure-exaggeration
+#| fig-height: 10.4
+#| fig-alt: >
+#|   Two maps of Alaska and the nearby parts of Canada and Russia. The first
+#|   map has outlines and only a few short lines on the highest mountains.
+#|   In the second map, fine brown lines run down the slopes of every
+#|   mountain range, and the lines are heavy and dark on the steepest
+#|   ground.
+relief_map <- function(title, ...) {
+  ggplot(alaska) +
+    geom_hachure(alaska_elevation(), seed = 1929, ...) +
+    geom_sf(fill = NA, colour = "#7A4A2A", linewidth = 0.25) +
+    coord_sf(crs = 3338, datum = NA) +
+    labs(title = title) +
+    theme_paper_void(base_size = 9)
+}
+
+wrap_plots(
+  relief_map("exaggeration = 1"),
+  relief_map(
+    "exaggeration = \"auto\", smoothing = 1",
+    exaggeration = "auto",
+    smoothing = 1
+  ),
+  ncol = 1
+) +
+  plot_annotation(theme = theme_paper_void())
+```
+
+The default is 1, so that a slope in degrees has the same meaning on every map. With `"auto"`, the value changes with the land in view.
+
 ### Masks
 
-`geom_hachure()` also has a `mask` argument. The layer draws no lines on the land under the mask. Use it to show the relief of some land only. For example, a map of Alaska can mask Canada and Russia. This map shows the relief of Maui only. The other islands are the mask.
+`geom_hachure()` also has a `mask` argument. The layer draws no lines on the land under the mask. Use it to show the relief of some land only. This map shows the relief of Alaska. Canada and Russia are the mask. The wash uses the same mask, so it follows only the coast of Alaska.
 
 ```{r}
 #| label: hachure-mask
-#| fig-height: 4.2
+#| fig-height: 5.2
 #| fig-alt: >
-#|   Map of the islands from Oahu to Maui. Fine brown lines run down the
-#|   slopes of Maui. The other islands have outlines and a blue wash along
-#|   the coast, but no lines.
-ggplot(hawaii) +
+#|   Map of Alaska with fine brown lines on the slopes of its mountain
+#|   ranges and a blue wash along its coast. The nearby parts of Canada and
+#|   Russia have pale grey outlines, with no lines and no wash.
+land <- alaska[alaska$name == "Alaska", ]
+neighbours <- alaska[alaska$name != "Alaska", ]
+
+ggplot() +
   geom_hachure(
-    hawaii_elevation(),
-    mask = hawaii[hawaii$island != "Maui", ],
+    alaska_elevation(),
+    mask = neighbours,
+    exaggeration = "auto",
+    smoothing = 1,
     seed = 1929
   ) +
-  geom_sf_wash(seed = 1929) +
-  geom_sf(fill = NA, colour = "#7A4A2A", linewidth = 0.25) +
-  coord_sf(xlim = c(-158.4, -155.9), ylim = c(20.45, 21.8)) +
+  geom_sf_wash(data = land, mask = neighbours, width = 2.5, seed = 1929) +
+  geom_sf(data = neighbours, fill = NA, colour = "grey70", linewidth = 0.2) +
+  geom_sf(data = land, fill = NA, colour = "#7A4A2A", linewidth = 0.25) +
+  coord_sf(crs = 3338, datum = NA) +
   theme_paper_void()
 ```
 
@@ -454,9 +416,34 @@ ggplot(hawaii) +
   theme_paper_void(paper = "#F5F5F5", ink = "grey20")
 ```
 
+Illumination helps most on a map of a large area, where it separates one mountain range from the next.
+
+```{r}
+#| label: hachure-light-alaska
+#| fig-height: 5.2
+#| fig-alt: >
+#|   Map of Alaska with hachures lit from the north-west. Each mountain
+#|   range has thin pale lines on its north and west slopes and heavy dark
+#|   lines on its south and east slopes. A blue wash follows the coast.
+ggplot() +
+  geom_hachure(
+    alaska_elevation(),
+    mask = neighbours,
+    exaggeration = "auto",
+    smoothing = 1,
+    light = 315,
+    seed = 1929
+  ) +
+  geom_sf_wash(data = land, mask = neighbours, width = 2.5, seed = 1929) +
+  geom_sf(data = neighbours, fill = NA, colour = "grey70", linewidth = 0.2) +
+  geom_sf(data = land, fill = NA, colour = "#7A4A2A", linewidth = 0.25) +
+  coord_sf(crs = 3338, datum = NA) +
+  theme_paper_void()
+```
+
 ## Monochrome
 
-Set `monochrome = TRUE` to paint in greys. Each colour becomes the grey of the same lightness. `geom_sf_wash()` and all the fill geoms accept this argument. Give the argument to each layer that you want in grey.
+Set `monochrome = TRUE` to paint in greys. Each colour becomes the grey of the same lightness. `geom_sf_wash()`, `geom_sf_watercolor()`, and `geom_hachure()` accept this argument. Give the argument to each layer that you want in grey.
 
 This example paints only a wash along each coast. The land stays bare paper.
 
@@ -477,7 +464,7 @@ ggplot(hawaii) +
 
 ## Paper
 
-`theme_paper()` keeps the axes and a light grid. `theme_paper_void()` removes all parts of the plot except the paper, which is useful for maps.
+`theme_paper_void()` removes all parts of the plot except the paper, which is useful for maps. `theme_paper()` keeps the axes and a light grid.
 
 The `paper` argument sets the colour of the paper. `"neutral"` is the default. `"warm"` is more yellow. You can also give any colour.
 
@@ -485,13 +472,16 @@ The paper is flat by default. Set `texture` to give the paper a fine tooth.
 
 ```{r}
 #| label: paper
+#| dev.args: !expr list(background = "#F4F1E4")
 #| fig-alt: >
-#|   Scatterplot of engine displacement against highway fuel economy on warm
-#|   off-white paper with a fine speckled texture across the whole plot.
-ggplot(mpg, aes(displ, hwy)) +
-  geom_point() +
-  labs(x = "Displacement (litres)", y = "Highway miles per gallon") +
-  theme_paper(paper = "warm", texture = 0.05)
+#|   Map of the eight main Hawaiian islands on warm off-white paper with a
+#|   fine speckled texture. Each island has a mottled brown fill and a blue
+#|   wash along its coast.
+ggplot(hawaii) +
+  geom_sf_watercolor(seed = 1929) +
+  geom_sf_wash(seed = 1929) +
+  geom_sf(fill = NA, colour = "#5E4A36", linewidth = 0.25) +
+  theme_paper_void(paper = "warm", texture = 0.05)
 ```
 
 If you combine plots with patchwork, also give the theme to `plot_annotation(theme = )`. Otherwise the space between the plots stays white.

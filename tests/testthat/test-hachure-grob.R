@@ -132,6 +132,34 @@ test_that("a lit hachure grob draws heavier lines away from the light", {
   expect_gte(min(strokes$gp$lwd), 0.06 * ggplot2::.pt)
 })
 
+test_that("a hachure grob draws more lines with more exaggeration", {
+  withr::local_pdf(NULL)
+  grid::pushViewport(grid::viewport(
+    width = grid::unit(60, "mm"),
+    height = grid::unit(60, "mm")
+  ))
+  # A low cone: 400 m high and 40 km across, a slope of about 1 degree.
+  low_cone <- cone_raster() / 10
+  segments <- function(exaggeration) {
+    grob <- hachure_grob(
+      terra::wrap(low_cone),
+      crs = sf::st_crs(32604),
+      x_range = c(0, 4e4),
+      y_range = c(0, 4e4),
+      settings = hachure_settings(exaggeration = exaggeration)
+    )
+    content <- grid::makeContent(grob)
+    if (length(content$children) == 0) {
+      return(0)
+    }
+    length(content$children[[1]]$x0)
+  }
+
+  expect_equal(segments(1), 0)
+  expect_gt(segments(10), 100)
+  expect_gt(segments("auto"), 100)
+})
+
 test_that("mask_heights() removes the heights under a mask", {
   heights <- matrix(1, nrow = 4, ncol = 6)
   right_half <- sf::st_sfc(sf::st_polygon(list(rbind(

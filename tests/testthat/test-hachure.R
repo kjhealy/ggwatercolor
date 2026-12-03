@@ -86,6 +86,26 @@ test_that("hachure_lines() keeps off missing cells", {
   expect_true(all(lines$x >= 20))
 })
 
+test_that("auto_exaggeration() brings the steepest ground to the steep slope", {
+  # A plane that rises 1 unit per cell to the east: a slope of 45 degrees.
+  ramp <- matrix(rep(1:30, each = 20), nrow = 20)
+
+  expect_equal(auto_exaggeration(ramp, 1, steep_slope = 45), 1)
+  expect_equal(auto_exaggeration(ramp, 10, steep_slope = 45), 10)
+  expect_equal(
+    auto_exaggeration(ramp, 1, steep_slope = 30),
+    tan(30 * pi / 180)
+  )
+})
+
+test_that("auto_exaggeration() is 1 for a surface with no slopes", {
+  level <- matrix(5, nrow = 10, ncol = 10)
+  missing <- matrix(NA_real_, nrow = 10, ncol = 10)
+
+  expect_equal(auto_exaggeration(level, 1, steep_slope = 35), 1)
+  expect_equal(auto_exaggeration(missing, 1, steep_slope = 35), 1)
+})
+
 test_that("light_weight() lightens slopes that face the light", {
   # Segments that run down to the north, east, south, and west.
   lines <- data.frame(

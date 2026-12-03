@@ -52,9 +52,19 @@ makeContent.hachure_grob <- function(x) {
     mask_heights(x$mask) |>
     smooth_matrix(settings$smoothing / cell)
 
+  cell_size <- cell * map_scale(x$crs, x$x_range, x$y_range, panel_mm[[1]])
+  exaggeration <- settings$exaggeration %||% 1
+  if (identical(exaggeration, "auto")) {
+    exaggeration <- auto_exaggeration(
+      heights,
+      cell_size,
+      settings$steep_slope
+    )
+  }
+
   lines <- hachure_lines(
-    heights,
-    cell_size = cell * map_scale(x$crs, x$x_range, x$y_range, panel_mm[[1]]),
+    heights * exaggeration,
+    cell_size = cell_size,
     separation = 2,
     min_slope = settings$min_slope,
     min_length = settings$min_length / cell,
