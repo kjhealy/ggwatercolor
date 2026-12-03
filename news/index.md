@@ -2,6 +2,11 @@
 
 ## ggwatercolor (development version)
 
+- [`geom_sf_wash()`](https://kjhealy.github.io/ggwatercolor/reference/geom_sf_wash.md)
+  gains `mask` and `mask_tolerance` arguments. `mask` is land that must
+  get no wash, which keeps a coastal wash off land borders.
+- [`geom_hachure()`](https://kjhealy.github.io/ggwatercolor/reference/geom_hachure.md)
+  gains a `mask` argument for land that must get no lines.
 - [`geom_hachure()`](https://kjhealy.github.io/ggwatercolor/reference/geom_hachure.md)
   gains `light` and `light_strength` arguments. `light` sets a compass
   bearing for the light, which makes lines thinner on slopes that face

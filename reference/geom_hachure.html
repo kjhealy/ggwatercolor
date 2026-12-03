@@ -59,6 +59,7 @@ highest ground and stay an even distance apart.</p>
 <span>  steep_slope <span class="op">=</span> <span class="fl">35</span>,</span>
 <span>  light <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  light_strength <span class="op">=</span> <span class="fl">0.6</span>,</span>
+<span>  mask <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  smoothing <span class="op">=</span> <span class="fl">0.4</span>,</span>
 <span>  min_length <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  monochrome <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -113,6 +114,12 @@ slope has no effect. See the section on illumination.</p></dd>
 between 0 (no change) and 1. Only used when <code>light</code> is set.</p></dd>
 
 
+<dt id="arg-mask">mask<a class="anchor" aria-label="anchor" href="#arg-mask"></a></dt>
+<dd><p>An <code>sf</code> or <code>sfc</code> object of polygons that must get no lines. If
+<code>NULL</code>, the default, every cell with a height can get lines. See the
+section on masks.</p></dd>
+
+
 <dt id="arg-smoothing">smoothing<a class="anchor" aria-label="anchor" href="#arg-smoothing"></a></dt>
 <dd><p>How much to smooth the terrain before tracing, as a
 distance in millimetres. Use 0 for no smoothing.</p></dd>
@@ -159,6 +166,15 @@ bearing to light the land from that side. Lines are then thinner on slopes
 that face the light and heavier on slopes that face away. Mapmakers
 usually put the light in the north-west, <code>light = 315</code>. The bearing
 assumes that north is at the top of the map.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="masks">Masks<a class="anchor" aria-label="anchor" href="#masks"></a></h2>
+
+
+<p>The layer draws lines on every cell of <code>elevation</code> that has a height. To
+show the relief of some land only, give the other land as <code>mask</code>. The
+cells under the mask get no lines. For example, a map of Alaska can mask
+Canada and Russia. The mask does not change the limits of the plot.</p>
 <p>The work grows with the size of the panel and shrinks as <code>separation</code>
 grows. A full-page map can take a few seconds to draw.</p>
     </div>
@@ -188,6 +204,17 @@ grows. A full-page map can take a few seconds to draw.</p>
 <span class="r-in"><span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">maui</span>, fill <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="theme_paper.html">theme_paper_void</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="geom_hachure-2.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Show the relief of one island only. The other islands are the mask.</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hawaii</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">geom_hachure</span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="hawaii_elevation.html">hawaii_elevation</a></span><span class="op">(</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    mask <span class="op">=</span> <span class="va">hawaii</span><span class="op">[</span><span class="va">hawaii</span><span class="op">$</span><span class="va">island</span> <span class="op">!=</span> <span class="st">"Hawaii"</span>, <span class="op">]</span>,</span></span>
+<span class="r-in"><span>    seed <span class="op">=</span> <span class="fl">1</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="theme_paper.html">theme_paper_void</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="geom_hachure-3.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

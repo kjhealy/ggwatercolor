@@ -36,6 +36,10 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ggwatercolor-development-version">ggwatercolor (development version)<a class="anchor" aria-label="anchor" href="#ggwatercolor-development-version"></a></h2>
 <ul><li>
+<code><a href="../reference/geom_sf_wash.html">geom_sf_wash()</a></code> gains <code>mask</code> and <code>mask_tolerance</code> arguments. <code>mask</code> is land that must get no wash, which keeps a coastal wash off land borders.</li>
+<li>
+<code><a href="../reference/geom_hachure.html">geom_hachure()</a></code> gains a <code>mask</code> argument for land that must get no lines.</li>
+<li>
 <code><a href="../reference/geom_hachure.html">geom_hachure()</a></code> gains <code>light</code> and <code>light_strength</code> arguments. <code>light</code> sets a compass bearing for the light, which makes lines thinner on slopes that face the light and heavier on slopes that face away.</li>
 <li>New <code><a href="../reference/geom_line_watercolor.html">geom_line_watercolor()</a></code> and <code><a href="../reference/geom_line_watercolor.html">geom_path_watercolor()</a></code> paint each line as a brush stroke whose width changes along the line.</li>
 <li>New <code><a href="../reference/geom_point_watercolor.html">geom_point_watercolor()</a></code> draws points as small discs of paint. New <code><a href="../reference/geom_smooth_watercolor.html">geom_smooth_watercolor()</a></code> paints the confidence band of a smooth as a wash and the fitted line as a brush stroke.</li>
