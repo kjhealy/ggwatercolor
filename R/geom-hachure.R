@@ -11,7 +11,8 @@
 #' page in millimetres. The lines keep the same spacing at any map scale.
 #'
 #' `elevation` must hold heights in metres. Cells with missing values get no
-#' lines, so set the sea to `NA` to keep lines on the land. ggwatercolor does
+#' lines, so set the sea to `NA` to keep lines on the land, or give the land
+#' as `clip`. ggwatercolor does
 #' not download elevation data. The elevatr and geodata packages can get
 #' elevation data for most places.
 #'
@@ -45,6 +46,13 @@
 #' cells under the mask get no lines. For example, a map of Alaska can mask
 #' Canada and Russia. The mask does not change the limits of the plot.
 #'
+#' `clip` is the opposite of `mask`. Give the land that can get lines, and
+#' the cells outside it get none. Use `clip` when the sea in `elevation` has
+#' heights and not missing values. Such a sea gets lines along the coast,
+#' most of all with `smoothing` and `exaggeration`, because the smoothing
+#' spreads the heights of the coast into the sea. `mask` and `clip` can be
+#' used together.
+#'
 #' The work grows with the size of the panel and shrinks as `separation`
 #' grows. A full-page map can take a few seconds to draw.
 #'
@@ -71,6 +79,9 @@
 #' @param mask An `sf` or `sfc` object of polygons that must get no lines. If
 #'   `NULL`, the default, every cell with a height can get lines. See the
 #'   section on masks.
+#' @param clip An `sf` or `sfc` object of polygons. Only the cells inside
+#'   them can get lines. If `NULL`, the default, the layer does not clip the
+#'   lines. See the section on masks.
 #' @param smoothing How much to smooth the terrain before tracing, as a
 #'   distance in millimetres. Use 0 for no smoothing.
 #' @param min_length The shortest line to keep, in millimetres.
@@ -111,6 +122,13 @@
 #'   ) +
 #'   geom_sf(fill = NA) +
 #'   theme_paper_void()
+#'
+#' # Keep the lines inside the land when the sea has heights
+#' sea_level <- terra::subst(elevation, NA, 0)
+#' ggplot() +
+#'   geom_hachure(sea_level, clip = maui, smoothing = 1, seed = 1) +
+#'   geom_sf(data = maui, fill = NA) +
+#'   theme_paper_void()
 geom_hachure <- function(
   elevation,
   colour = "#7A4A2A",
@@ -123,6 +141,7 @@ geom_hachure <- function(
   light = NULL,
   light_strength = 0.6,
   mask = NULL,
+  clip = NULL,
   smoothing = 0.4,
   min_length = 1,
   monochrome = FALSE,
@@ -169,6 +188,7 @@ geom_hachure <- function(
   }
   check_number(light_strength, min = 0, max = 1)
   mask <- check_mask(mask)
+  clip <- check_mask(clip)
   check_number(smoothing, min = 0)
   check_number(min_length, min = 0)
   check_bool(monochrome)
@@ -189,6 +209,7 @@ geom_hachure <- function(
     light = light,
     light_strength = light_strength,
     mask = mask,
+    clip = clip,
     smoothing = smoothing,
     min_length = min_length,
     monochrome = monochrome,
@@ -233,13 +254,15 @@ GeomHachure <- ggplot2::ggproto(
     settings <- relief
     settings$elevation <- NULL
     settings$mask <- NULL
+    settings$clip <- NULL
     hachure_grob(
       elevation = relief$elevation,
       crs = panel_params$crs,
       x_range = panel_params$x_range,
       y_range = panel_params$y_range,
       settings = settings,
-      mask = panel_mask(relief$mask, coord, panel_params)
+      mask = panel_mask(relief$mask, coord, panel_params),
+      clip = panel_mask(relief$clip, coord, panel_params)
     )
   }
 )

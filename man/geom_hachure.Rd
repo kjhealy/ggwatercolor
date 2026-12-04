@@ -17,6 +17,7 @@ geom_hachure(
   light = NULL,
   light_strength = 0.6,
   mask = NULL,
+  clip = NULL,
   smoothing = 0.4,
   min_length = 1,
   monochrome = FALSE,
@@ -58,6 +59,10 @@ between 0 (no change) and 1. Only used when \code{light} is set.}
 \code{NULL}, the default, every cell with a height can get lines. See the
 section on masks.}
 
+\item{clip}{An \code{sf} or \code{sfc} object of polygons. Only the cells inside
+them can get lines. If \code{NULL}, the default, the layer does not clip the
+lines. See the section on masks.}
+
 \item{smoothing}{How much to smooth the terrain before tracing, as a
 distance in millimetres. Use 0 for no smoothing.}
 
@@ -85,7 +90,8 @@ reason, \code{separation}, \code{smoothing}, and \code{min_length} are lengths o
 page in millimetres. The lines keep the same spacing at any map scale.
 
 \code{elevation} must hold heights in metres. Cells with missing values get no
-lines, so set the sea to \code{NA} to keep lines on the land. ggwatercolor does
+lines, so set the sea to \code{NA} to keep lines on the land, or give the land
+as \code{clip}. ggwatercolor does
 not download elevation data. The elevatr and geodata packages can get
 elevation data for most places.
 
@@ -124,6 +130,13 @@ show the relief of some land only, give the other land as \code{mask}. The
 cells under the mask get no lines. For example, a map of Alaska can mask
 Canada and Russia. The mask does not change the limits of the plot.
 
+\code{clip} is the opposite of \code{mask}. Give the land that can get lines, and
+the cells outside it get none. Use \code{clip} when the sea in \code{elevation} has
+heights and not missing values. Such a sea gets lines along the coast,
+most of all with \code{smoothing} and \code{exaggeration}, because the smoothing
+spreads the heights of the coast into the sea. \code{mask} and \code{clip} can be
+used together.
+
 The work grows with the size of the panel and shrinks as \code{separation}
 grows. A full-page map can take a few seconds to draw.
 }
@@ -156,6 +169,13 @@ ggplot(hawaii) +
     seed = 1
   ) +
   geom_sf(fill = NA) +
+  theme_paper_void()
+
+# Keep the lines inside the land when the sea has heights
+sea_level <- terra::subst(elevation, NA, 0)
+ggplot() +
+  geom_hachure(sea_level, clip = maui, smoothing = 1, seed = 1) +
+  geom_sf(data = maui, fill = NA) +
   theme_paper_void()
 \dontshow{\}) # examplesIf}
 }

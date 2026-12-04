@@ -205,6 +205,58 @@ test_that("a hachure grob draws no lines under its mask", {
   expect_lte(max(as.numeric(strokes$x1)), 0.52)
 })
 
+test_that("clip_heights() removes the heights outside the clip", {
+  heights <- matrix(1, nrow = 4, ncol = 6)
+  right_half <- sf::st_sfc(sf::st_polygon(list(rbind(
+    c(0.5, 0),
+    c(1, 0),
+    c(1, 1),
+    c(0.5, 1),
+    c(0.5, 0)
+  ))))
+
+  clipped <- clip_heights(heights, right_half)
+
+  expect_identical(clip_heights(heights, NULL), heights)
+  expect_true(all(is.na(clip_heights(heights, sf::st_sfc()))))
+  expect_true(all(is.na(clipped[, 1:3])))
+  expect_true(all(clipped[, 4:6] == 1))
+})
+
+test_that("a hachure grob keeps smoothed lines inside its clip", {
+  withr::local_pdf(NULL)
+  grid::pushViewport(grid::viewport(
+    width = grid::unit(60, "mm"),
+    height = grid::unit(60, "mm")
+  ))
+  # Land that slopes down to the east, with a level sea of 0 beyond it.
+  shore <- cone_raster()
+  xy <- terra::xyFromCell(shore, seq_len(terra::ncell(shore)))
+  on_land <- xy[, 1] < 2e4
+  terra::values(shore) <- ifelse(on_land, 5000 - xy[, 1] * 0.2, 0)
+  left_half <- sf::st_sfc(sf::st_polygon(list(rbind(
+    c(0, 0),
+    c(0.5, 0),
+    c(0.5, 1),
+    c(0, 1),
+    c(0, 0)
+  ))))
+  reach <- function(clip) {
+    grob <- hachure_grob(
+      terra::wrap(shore),
+      crs = sf::st_crs(32604),
+      x_range = c(0, 4e4),
+      y_range = c(0, 4e4),
+      settings = hachure_settings(smoothing = 2),
+      clip = clip
+    )
+    max(as.numeric(grid::makeContent(grob)$children[[1]]$x1))
+  }
+
+  expect_gt(reach(NULL), 0.55)
+  expect_lte(reach(left_half), 0.52)
+})
+
 test_that("a hachure grob over level ground draws nothing", {
   withr::local_pdf(NULL)
   grid::pushViewport(grid::viewport(

@@ -314,6 +314,36 @@ ggplot() +
   theme_paper_void()
 ```
 
+`clip` is the opposite of `mask`. The layer draws lines only on the land inside the clip. Use it when the sea in the elevation data has heights and not missing values. Many sources give the sea a height of 0. Smoothing spreads the heights of the coast into such a sea, and `exaggeration` makes the result steep. The layer then draws lines in the water along the coast. In the first map below, the sea has a height of 0. The second map gives Alaska as the clip.
+
+```{r}
+#| label: hachure-clip
+#| fig-height: 7.6
+#| fig-alt: >
+#|   Two maps of the south coast of Alaska with fine brown lines on the
+#|   slopes. In the first map, short lines run from the coast into the sea.
+#|   In the second map, the lines stop at the coast.
+sea_level <- terra::subst(alaska_elevation(), NA, 0)
+
+coast_map <- function(clip, title) {
+  ggplot() +
+    geom_hachure(
+      sea_level,
+      mask = neighbours,
+      clip = clip,
+      exaggeration = "auto",
+      smoothing = 1,
+      seed = 1929
+    ) +
+    geom_sf(data = land, fill = NA, colour = "#7A4A2A", linewidth = 0.25) +
+    coord_sf(xlim = c(-149, -139), ylim = c(59, 61.5), datum = NA) +
+    labs(title = title) +
+    theme_paper_void()
+}
+
+coast_map(NULL, "No clip") / coast_map(land, "clip = land")
+```
+
 ### Illumination
 
 By default the weight of a line shows only the steepness of the ground, as if the light came from directly above. Set `light` to a compass bearing to light the land from one side. The lines become thinner on slopes that face the light and heavier on slopes that face away. Mapmakers usually put the light in the north-west, at a bearing of 315 degrees.

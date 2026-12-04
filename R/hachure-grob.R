@@ -10,6 +10,8 @@
 #'   See `geom_hachure()`.
 #' @param mask An `sfc` of areas that get no lines, in the npc coordinates of
 #'   the viewport, or `NULL`.
+#' @param clip An `sfc` of the only areas that get lines, in the npc
+#'   coordinates of the viewport, or `NULL`.
 #'
 #' @returns A gTree of class `hachure_grob`.
 #' @noRd
@@ -19,11 +21,13 @@ hachure_grob <- function(
   x_range,
   y_range,
   settings,
-  mask = NULL
+  mask = NULL,
+  clip = NULL
 ) {
   grid::gTree(
     elevation = elevation,
     mask = mask,
+    clip = clip,
     crs = crs,
     x_range = x_range,
     y_range = y_range,
@@ -50,6 +54,7 @@ makeContent.hachure_grob <- function(x) {
     dims = pmax(2, ceiling(rev(panel_mm) / cell))
   ) |>
     mask_heights(x$mask) |>
+    clip_heights(x$clip) |>
     smooth_matrix(settings$smoothing / cell)
 
   cell_size <- cell * map_scale(x$crs, x$x_range, x$y_range, panel_mm[[1]])
@@ -116,6 +121,33 @@ mask_heights <- function(heights, mask) {
   if (is.null(mask) || length(mask) == 0) {
     return(heights)
   }
+  heights[covered_cells(heights, mask)] <- NA
+  heights
+}
+
+#' Remove the heights outside a clipping area
+#'
+#' @param heights A numeric matrix of heights that covers the panel. The
+#'   first row is the top.
+#' @param clip An `sfc` in the npc coordinates of the panel, or `NULL`.
+#'
+#' @returns `heights`, with missing values in the cells that `clip` does not
+#'   cover.
+#' @noRd
+clip_heights <- function(heights, clip) {
+  if (is.null(clip)) {
+    return(heights)
+  }
+  if (length(clip) == 0) {
+    heights[] <- NA
+    return(heights)
+  }
+  heights[!covered_cells(heights, clip)] <- NA
+  heights
+}
+
+# The cells of `heights` that `shapes`, in npc coordinates, cover.
+covered_cells <- function(heights, shapes) {
   frame <- list(
     dims = dim(heights),
     xmin = 0,
@@ -123,9 +155,7 @@ mask_heights <- function(heights, mask) {
     ymin = 0,
     ymax = nrow(heights)
   )
-  covered <- rasterise_shapes(mask * diag(rev(dim(heights))), frame)
-  heights[covered] <- NA
-  heights
+  rasterise_shapes(shapes * diag(rev(dim(heights))), frame)
 }
 
 #' Resample an elevation raster onto a grid that covers the panel

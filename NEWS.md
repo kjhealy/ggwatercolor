@@ -1,5 +1,6 @@
 # ggwatercolor 0.1.0
 
+* `geom_hachure()` gains a `clip` argument for the only land that can get lines. It keeps lines out of a sea that has heights and not missing values.
 * New `alaska` dataset holds outlines of Alaska and the nearby parts of Canada and Russia. New `alaska_elevation()` reads elevation data for the same land. They give a large area of land for examples.
 * The "Get started" article is now two articles: `vignette("maps")` for washes, fills, and relief, and `vignette("charts")` for the chart geoms.
 * `geom_hachure()` gains an `exaggeration` argument, which multiplies the heights before the slopes are measured. Maps of large areas need it to get lines. `exaggeration = "auto"` chooses the value from the land in view.

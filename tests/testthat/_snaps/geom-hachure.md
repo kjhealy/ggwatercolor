@@ -42,6 +42,11 @@
       Error in `geom_hachure()`:
       ! `mask` must be an <sf> or <sfc> object, not a string.
     Code
+      geom_hachure(small_cone(), clip = "land")
+    Condition
+      Error in `geom_hachure()`:
+      ! `clip` must be an <sf> or <sfc> object, not a string.
+    Code
       geom_hachure(small_cone(), exaggeration = "lots")
     Condition
       Error in `geom_hachure()`:
