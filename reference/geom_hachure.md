@@ -20,6 +20,7 @@ geom_hachure(
   light = NULL,
   light_strength = 0.6,
   mask = NULL,
+  clip = NULL,
   smoothing = 0.4,
   min_length = 1,
   monochrome = FALSE,
@@ -83,6 +84,12 @@ geom_hachure(
   the default, every cell with a height can get lines. See the section
   on masks.
 
+- clip:
+
+  An `sf` or `sfc` object of polygons. Only the cells inside them can
+  get lines. If `NULL`, the default, the layer does not clip the lines.
+  See the section on masks.
+
 - smoothing:
 
   How much to smooth the terrain before tracing, as a distance in
@@ -114,9 +121,9 @@ reason, `separation`, `smoothing`, and `min_length` are lengths on the
 page in millimetres. The lines keep the same spacing at any map scale.
 
 `elevation` must hold heights in metres. Cells with missing values get
-no lines, so set the sea to `NA` to keep lines on the land. ggwatercolor
-does not download elevation data. The elevatr and geodata packages can
-get elevation data for most places.
+no lines, so set the sea to `NA` to keep lines on the land, or give the
+land as `clip`. ggwatercolor does not download elevation data. The
+elevatr and geodata packages can get elevation data for most places.
 
 The layer extends the plot to the extent of `elevation`. To show a
 smaller area, set limits with
@@ -151,6 +158,13 @@ The layer draws lines on every cell of `elevation` that has a height. To
 show the relief of some land only, give the other land as `mask`. The
 cells under the mask get no lines. For example, a map of Alaska can mask
 Canada and Russia. The mask does not change the limits of the plot.
+
+`clip` is the opposite of `mask`. Give the land that can get lines, and
+the cells outside it get none. Use `clip` when the sea in `elevation`
+has heights and not missing values. Such a sea gets lines along the
+coast, most of all with `smoothing` and `exaggeration`, because the
+smoothing spreads the heights of the coast into the sea. `mask` and
+`clip` can be used together.
 
 The work grows with the size of the panel and shrinks as `separation`
 grows. A full-page map can take a few seconds to draw.
@@ -193,5 +207,13 @@ ggplot(hawaii) +
     seed = 1
   ) +
   geom_sf(fill = NA) +
+  theme_paper_void()
+
+
+# Keep the lines inside the land when the sea has heights
+sea_level <- terra::subst(elevation, NA, 0)
+ggplot() +
+  geom_hachure(sea_level, clip = maui, smoothing = 1, seed = 1) +
+  geom_sf(data = maui, fill = NA) +
   theme_paper_void()
 ```

@@ -362,6 +362,42 @@ ranges and a blue wash along its coast. The nearby parts of Canada and
 Russia have pale grey outlines, with no lines and no
 wash.](maps_files/figure-html/hachure-mask-1.png)
 
+`clip` is the opposite of `mask`. The layer draws lines only on the land
+inside the clip. Use it when the sea in the elevation data has heights
+and not missing values. Many sources give the sea a height of 0.
+Smoothing spreads the heights of the coast into such a sea, and
+`exaggeration` makes the result steep. The layer then draws lines in the
+water along the coast. In the first map below, the sea has a height of
+0. The second map gives Alaska as the clip.
+
+``` r
+
+sea_level <- terra::subst(alaska_elevation(), NA, 0)
+
+coast_map <- function(clip, title) {
+  ggplot() +
+    geom_hachure(
+      sea_level,
+      mask = neighbours,
+      clip = clip,
+      exaggeration = "auto",
+      smoothing = 1,
+      seed = 1929
+    ) +
+    geom_sf(data = land, fill = NA, colour = "#7A4A2A", linewidth = 0.25) +
+    coord_sf(xlim = c(-149, -139), ylim = c(59, 61.5), datum = NA) +
+    labs(title = title) +
+    theme_paper_void()
+}
+
+coast_map(NULL, "No clip") / coast_map(land, "clip = land")
+```
+
+![Two maps of the south coast of Alaska with fine brown lines on the
+slopes. In the first map, short lines run from the coast into the sea.
+In the second map, the lines stop at the
+coast.](maps_files/figure-html/hachure-clip-1.png)
+
 ### Illumination
 
 By default the weight of a line shows only the steepness of the ground,

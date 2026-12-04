@@ -369,6 +369,34 @@ the coast of Alaska.</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="fl">3338</span>, datum <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_paper.html">theme_paper_void</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="maps_files/figure-html/hachure-mask-1.png" class="r-plt" alt="Map of Alaska with fine brown lines on the slopes of its mountain ranges and a blue wash along its coast. The nearby parts of Canada and Russia have pale grey outlines, with no lines and no wash." width="100%"></p>
+<p><code>clip</code> is the opposite of <code>mask</code>. The layer
+draws lines only on the land inside the clip. Use it when the sea in the
+elevation data has heights and not missing values. Many sources give the
+sea a height of 0. Smoothing spreads the heights of the coast into such
+a sea, and <code>exaggeration</code> makes the result steep. The layer
+then draws lines in the water along the coast. In the first map below,
+the sea has a height of 0. The second map gives Alaska as the clip.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sea_level</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/subst.html" class="external-link">subst</a></span><span class="op">(</span><span class="fu"><a href="../reference/alaska_elevation.html">alaska_elevation</a></span><span class="op">(</span><span class="op">)</span>, <span class="cn">NA</span>, <span class="fl">0</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">coast_map</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">clip</span>, <span class="va">title</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="../reference/geom_hachure.html">geom_hachure</a></span><span class="op">(</span></span>
+<span>      <span class="va">sea_level</span>,</span>
+<span>      mask <span class="op">=</span> <span class="va">neighbours</span>,</span>
+<span>      clip <span class="op">=</span> <span class="va">clip</span>,</span>
+<span>      exaggeration <span class="op">=</span> <span class="st">"auto"</span>,</span>
+<span>      smoothing <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>      seed <span class="op">=</span> <span class="fl">1929</span></span>
+<span>    <span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">land</span>, fill <span class="op">=</span> <span class="cn">NA</span>, colour <span class="op">=</span> <span class="st">"#7A4A2A"</span>, linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">149</span>, <span class="op">-</span><span class="fl">139</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">59</span>, <span class="fl">61.5</span><span class="op">)</span>, datum <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="va">title</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="../reference/theme_paper.html">theme_paper_void</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu">coast_map</span><span class="op">(</span><span class="cn">NULL</span>, <span class="st">"No clip"</span><span class="op">)</span> <span class="op">/</span> <span class="fu">coast_map</span><span class="op">(</span><span class="va">land</span>, <span class="st">"clip = land"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="maps_files/figure-html/hachure-clip-1.png" class="r-plt" alt="Two maps of the south coast of Alaska with fine brown lines on the slopes. In the first map, short lines run from the coast into the sea. In the second map, the lines stop at the coast." width="100%"></p>
 </div>
 <div class="section level3">
 <h3 id="illumination">Illumination<a class="anchor" aria-label="anchor" href="#illumination"></a>
@@ -379,7 +407,7 @@ to a compass bearing to light the land from one side. The lines become
 thinner on slopes that face the light and heavier on slopes that face
 away. Mapmakers usually put the light in the north-west, at a bearing of
 315 degrees.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hawaii</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_hachure.html">geom_hachure</a></span><span class="op">(</span><span class="fu"><a href="../reference/hawaii_elevation.html">hawaii_elevation</a></span><span class="op">(</span><span class="op">)</span>, light <span class="op">=</span> <span class="fl">315</span>, seed <span class="op">=</span> <span class="fl">1929</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_sf_wash.html">geom_sf_wash</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">1929</span><span class="op">)</span> <span class="op">+</span></span>
@@ -391,7 +419,7 @@ away. Mapmakers usually put the light in the north-west, at a bearing of
 put the light in the north-west, the north-east, the south-east, and the
 south-west. The lines are in the same places in each map. Only their
 weights change.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">maui</span> <span class="op">&lt;-</span> <span class="va">hawaii</span><span class="op">[</span><span class="va">hawaii</span><span class="op">$</span><span class="va">island</span> <span class="op">==</span> <span class="st">"Maui"</span>, <span class="op">]</span></span>
 <span><span class="va">maui_elevation</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/crop.html" class="external-link">crop</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/hawaii_elevation.html">hawaii_elevation</a></span><span class="op">(</span><span class="op">)</span>,</span>
@@ -425,7 +453,7 @@ weights change.</p>
 weight of the lines, between 0 and 1. The default is 0.6. A low value
 keeps most of the even weight of vertical light. A high value leaves
 only faint lines on the lit slopes.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html" class="external-link">wrap_plots</a></span><span class="op">(</span></span>
 <span>  <span class="fu">lit_map</span><span class="op">(</span><span class="fl">315</span>, <span class="fl">0.3</span>, title <span class="op">=</span> <span class="st">"light_strength = 0.3"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">lit_map</span><span class="op">(</span><span class="fl">315</span>, <span class="fl">0.6</span>, title <span class="op">=</span> <span class="st">"light_strength = 0.6"</span><span class="op">)</span>,</span>
@@ -436,7 +464,7 @@ only faint lines on the lit slopes.</p>
 <p><img src="maps_files/figure-html/hachure-strength-1.png" class="r-plt" alt="Three maps of Maui with hachures lit from the north-west, at low, default, and high strength. The contrast between the pale lit slopes and the dark shaded slopes grows from the top map to the bottom map." width="100%"></p>
 <p>Illumination works with <code>monochrome = TRUE</code> in the same
 way.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hawaii</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_hachure.html">geom_hachure</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/hawaii_elevation.html">hawaii_elevation</a></span><span class="op">(</span><span class="op">)</span>,</span>
@@ -451,7 +479,7 @@ way.</p>
 <p><img src="maps_files/figure-html/hachure-light-mono-1.png" class="r-plt" alt="Map of the islands from Oahu to Maui in shades of grey, with hachures lit from the north-west. Heavy dark grey lines mark the south and east slopes. A grey wash follows each coast." width="100%"></p>
 <p>Illumination helps most on a map of a large area, where it separates
 one mountain range from the next.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_hachure.html">geom_hachure</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/alaska_elevation.html">alaska_elevation</a></span><span class="op">(</span><span class="op">)</span>,</span>
@@ -479,7 +507,7 @@ accept this argument. Give the argument to each layer that you want in
 grey.</p>
 <p>This example paints only a wash along each coast. The land stays bare
 paper.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hawaii</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_sf_wash.html">geom_sf_wash</a></span><span class="op">(</span>monochrome <span class="op">=</span> <span class="cn">TRUE</span>, seed <span class="op">=</span> <span class="fl">1929</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="cn">NA</span>, colour <span class="op">=</span> <span class="st">"grey20"</span>, linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
@@ -500,7 +528,7 @@ the axes and a light grid.</p>
 yellow. You can also give any colour.</p>
 <p>The paper is flat by default. Set <code>texture</code> to give the
 paper a fine tooth.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">hawaii</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_sf_watercolor.html">geom_sf_watercolor</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">1929</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_sf_wash.html">geom_sf_wash</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">1929</span><span class="op">)</span> <span class="op">+</span></span>

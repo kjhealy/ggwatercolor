@@ -2,6 +2,9 @@
 
 ## ggwatercolor 0.1.0
 
+- [`geom_hachure()`](https://kjhealy.github.io/ggwatercolor/reference/geom_hachure.md)
+  gains a `clip` argument for the only land that can get lines. It keeps
+  lines out of a sea that has heights and not missing values.
 - New `alaska` dataset holds outlines of Alaska and the nearby parts of
   Canada and Russia. New
   [`alaska_elevation()`](https://kjhealy.github.io/ggwatercolor/reference/alaska_elevation.md)

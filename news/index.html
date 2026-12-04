@@ -39,7 +39,9 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="ggwatercolor-010">ggwatercolor 0.1.0<a class="anchor" aria-label="anchor" href="#ggwatercolor-010"></a></h2>
-<ul><li>New <code>alaska</code> dataset holds outlines of Alaska and the nearby parts of Canada and Russia. New <code><a href="../reference/alaska_elevation.html">alaska_elevation()</a></code> reads elevation data for the same land. They give a large area of land for examples.</li>
+<ul><li>
+<code><a href="../reference/geom_hachure.html">geom_hachure()</a></code> gains a <code>clip</code> argument for the only land that can get lines. It keeps lines out of a sea that has heights and not missing values.</li>
+<li>New <code>alaska</code> dataset holds outlines of Alaska and the nearby parts of Canada and Russia. New <code><a href="../reference/alaska_elevation.html">alaska_elevation()</a></code> reads elevation data for the same land. They give a large area of land for examples.</li>
 <li>The “Get started” article is now two articles: <code><a href="../articles/maps.html">vignette("maps")</a></code> for washes, fills, and relief, and <code><a href="../articles/charts.html">vignette("charts")</a></code> for the chart geoms.</li>
 <li>
 <code><a href="../reference/geom_hachure.html">geom_hachure()</a></code> gains an <code>exaggeration</code> argument, which multiplies the heights before the slopes are measured. Maps of large areas need it to get lines. <code>exaggeration = "auto"</code> chooses the value from the land in view.</li>
